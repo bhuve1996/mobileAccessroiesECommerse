@@ -70,7 +70,7 @@ export const metadata: Metadata = {
       "Engineered mobile accessories with 10ft drop protection, 9H privacy tempered glass & 65W GaN fast chargers with pan-India Cash on Delivery.",
     images: [
       {
-        url: "/og-image.svg",
+        url: "/images/homepage-banner.jpg",
         width: 1200,
         height: 630,
         alt: "SastaCover - Mobile Accessories Store",
@@ -81,8 +81,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "SastaCover | Best Mobile Cases, Glass & GaN Chargers",
     description:
-      "Drop-tested cases, scratch-free glass guards, and super-fast chargers for Apple, Samsung, OnePlus & more. Free express delivery on orders over ₹499.",
-    images: ["/og-image.svg"],
+      "Drop-tested cases, scratch-free glass guards, and super-fast chargers for Apple, Samsung, OnePlus & more. Free express delivery on orders over ₹500.",
+    images: ["/images/homepage-banner.jpg"],
     creator: "@sastacover",
   },
   alternates: {
@@ -100,6 +100,21 @@ export default function RootLayout({
       <body
         className={`${inter.className} ${spaceGrotesk.variable} antialiased bg-white dark:bg-[#0a0a0a] text-zinc-950 dark:text-zinc-50 min-h-screen flex flex-col selection:bg-yellow-400 selection:text-black overflow-x-clip w-full max-w-full`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Store",
+              name: "SastaCover",
+              url: "https://sastacover.com",
+              logo: "https://sastacover.com/images/logo.png",
+              image: "https://sastacover.com/images/homepage-banner.jpg",
+              description:
+                "MagSafe Anti-Yellowing cases, 9H Edge-to-Edge screenguards, and custom photo covers across India.",
+            }),
+          }}
+        />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <Header />
           <main className="flex-1 w-full pt-32 md:pt-36 pb-2 overflow-x-clip">{children}</main>
