@@ -1,3 +1,5 @@
+export const instant = false;
+
 import Link from "next/link";
 import { ArrowLeft, BookOpen, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BLOG_POSTS } from "@/data/mock-data";

@@ -42,9 +42,10 @@ export function ThemeProvider({
   }, []);
 
   React.useEffect(() => {
-    const saved = (localStorage.getItem("sastacover_theme") as Theme) || defaultTheme;
-    setThemeState(saved);
-    applyTheme(saved);
+    const saved = localStorage.getItem("sastacover_theme") as Theme | null;
+    const initial: Theme = saved === "light" || saved === "dark" ? saved : defaultTheme;
+    setThemeState(initial);
+    applyTheme(initial);
   }, [defaultTheme, applyTheme]);
 
   const setTheme = React.useCallback(
