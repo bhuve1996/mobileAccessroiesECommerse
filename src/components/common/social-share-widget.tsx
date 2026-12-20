@@ -7,9 +7,9 @@ export function SocialShareWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const shareTitle = "ZapGear India - Premium Mobile Accessories, Cases & Fast Chargers";
-  const shareText = "Check out ZapGear India for drop-tested cases, 9H tempered glass, and 65W GaN fast chargers! Use code INDIAFIRST for 10% off: ";
-  const shareUrl = typeof window !== "undefined" ? window.location.href : "https://zapgear.in";
+  const shareTitle = "SastaCover - Premium Mobile Accessories, Cases & Fast Chargers";
+  const shareText = "Check out SastaCover for drop-tested cases, 9H tempered glass, and 65W GaN fast chargers! Use code INDIAFIRST for 10% off: ";
+  const shareUrl = typeof window !== "undefined" ? window.location.href : "https://sastacover.com";
 
   const handleCopyLink = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -48,7 +48,7 @@ export function SocialShareWidget() {
       color: "bg-black dark:bg-white dark:text-black text-white hover:opacity-90",
       action: () => {
         window.open(
-          `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(shareUrl)}&via=ZapGearIndia`,
+          `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(shareUrl)}&via=sastacover`,
           "_blank"
         );
       },
@@ -73,7 +73,7 @@ export function SocialShareWidget() {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div>
                 <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                  Share ZapGear India
+                  Share SastaCover
                 </h4>
                 <p className="text-[10px] text-slate-500">Spread the word with friends</p>
               </div>

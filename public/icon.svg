@@ -1,25 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="zapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2563EB" />
-      <stop offset="50%" stop-color="#3B82F6" />
-      <stop offset="100%" stop-color="#4F46E5" />
-    </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="2" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  
+  <rect width="512" height="512" rx="110" fill="#141414" />
 
-  <!-- Rounded App Icon Background -->
-  <rect width="64" height="64" rx="16" fill="url(#zapGradient)" />
+  
+  <path d="M 145 200 V 145 C 145 110, 175 85, 210 85 H 315 C 350 85, 375 110, 375 145 V 265" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
 
-  <!-- Phone Outline -->
-  <rect x="18" y="10" width="28" height="44" rx="6" stroke="#FFFFFF" stroke-width="2.5" fill="none" opacity="0.9" />
+  
+  <path d="M 375 255 V 365 C 375 400, 350 425, 315 425 H 195 C 160 425, 145 400, 145 365 V 270" fill="none" stroke="#FFCC00" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
 
-  <!-- Phone Speaker / Top notch -->
-  <line x1="28" y1="14" x2="36" y2="14" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+  
+  <rect x="168" y="110" width="56" height="56" rx="16" fill="#FFFFFF" />
+  <circle cx="184" cy="126" r="6.5" fill="#141414" />
+  <circle cx="208" cy="126" r="6.5" fill="#141414" />
+  <circle cx="184" cy="150" r="6.5" fill="#141414" />
+  <circle cx="208" cy="150" r="4.5" fill="#141414" />
 
-  <!-- Zap / Lightning Bolt inside phone -->
-  <path d="M34 18L24 33H33L30 46L41 30H32L34 18Z" fill="#FBBF24" stroke="#D97706" stroke-width="0.5" filter="url(#glow)" />
+  
+  <path d="M 234 200 C 215 200, 185 208, 185 235 C 185 258, 205 264, 225 269 C 245 273, 264 278, 264 294 C 264 308, 245 315, 228 315 C 208 315, 188 304, 188 292" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+
+  
+  <path d="M 335 210 C 310 195, 275 200, 275 235 V 280 C 275 315, 310 320, 335 305" fill="none" stroke="#FFCC00" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

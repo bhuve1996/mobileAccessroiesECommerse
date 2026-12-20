@@ -16,7 +16,7 @@ export function CartDrawer() {
   if (!isOpen) return null;
 
   const total = totalPrice();
-  const freeShippingThreshold = 499;
+  const freeShippingThreshold = 500;
   const progressToFreeShipping = Math.min(100, (total / freeShippingThreshold) * 100);
   const remainingForFreeShipping = Math.max(0, freeShippingThreshold - total);
 
@@ -60,18 +60,18 @@ export function CartDrawer() {
         </div>
 
         {/* Free Delivery Meter */}
-        <div className="px-5 py-3 bg-blue-50 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/30">
-          <div className="text-xs font-medium text-blue-900 dark:text-blue-200 mb-1.5 flex justify-between">
+        <div className="px-5 py-3 bg-yellow-400/15 border-b border-yellow-400/30">
+          <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 mb-1.5 flex justify-between">
             {remainingForFreeShipping > 0 ? (
-              <span>Add <strong>{formatINR(remainingForFreeShipping)}</strong> more for <strong>FREE Delivery</strong></span>
+              <span>Add <strong>{formatINR(remainingForFreeShipping)}</strong> more for <strong>FREE Shipping</strong></span>
             ) : (
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">🎉 You unlocked FREE Pan-India Delivery!</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold">🎉 You unlocked FREE Pan-India Shipping!</span>
             )}
             <span>{Math.round(progressToFreeShipping)}%</span>
           </div>
-          <div className="w-full h-1.5 bg-blue-200 dark:bg-blue-900 rounded-full overflow-hidden">
+          <div className="w-full h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-blue-600 transition-all duration-300 rounded-full"
+              className="h-full bg-yellow-400 transition-all duration-300 rounded-full"
               style={{ width: `${progressToFreeShipping}%` }}
             />
           </div>

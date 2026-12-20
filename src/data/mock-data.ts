@@ -229,4 +229,204 @@ export const FEATURED_PRODUCTS: Product[] = [
     image: "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&auto=format&fit=crop&q=80",
     features: ["Integrated Camera Lens Kickstand", "Anti-Yellowing Coating", "Raised 1.5mm Screen Lip"],
   },
+  {
+    id: "magsafe-anti-yellowing-iphone-17-pro",
+    title: "MagSafe Anti-Yellowing Case with Black Borders for iPhone 17 Pro",
+    category: "cases-covers",
+    brand: "Apple",
+    compatibleModels: ["iPhone 17 Pro", "iPhone 17 Pro Max", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 15 Pro"],
+    mrp: 410,
+    price: 180,
+    discountPercent: 56,
+    rating: 4.9,
+    reviewsCount: 128,
+    tag: "Bestseller",
+    inStock: true,
+    stockQty: 10,
+    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=600&auto=format&fit=crop&q=80",
+    features: [
+      "MagSafe Case Anti-Yellow Black Border",
+      "Strong N52 Magnetic Ring",
+      "Shockproof TPU Bumper + Crystal Clear PC Back",
+    ],
+  },
+  {
+    id: "magsafe-qi2-wireless-charger",
+    title: "MagSafe 15W Qi2 Magnetic Wireless Charger Pad for iPhone & Android",
+    category: "magsafe",
+    brand: "Apple / Samsung",
+    compatibleModels: ["iPhone 17 Pro", "iPhone 16 Pro Max", "iPhone 15", "Galaxy S25 Ultra"],
+    mrp: 1499,
+    price: 699,
+    discountPercent: 53,
+    rating: 4.8,
+    reviewsCount: 215,
+    tag: "Trending",
+    inStock: true,
+    stockQty: 18,
+    image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=600&auto=format&fit=crop&q=80",
+    features: [
+      "15W Qi2 Fast Magnetic Wireless Charging",
+      "Braided 1.5m USB-C Cable Included",
+      "Slim Aluminum Alloy Body",
+    ],
+  },
+];
+
+export const PRODUCTS = FEATURED_PRODUCTS;
+
+export interface CustomerReview {
+  id: string;
+  name: string;
+  city: string;
+  rating: number;
+  text: string;
+  photo: string;
+  productName: string;
+}
+
+export const CUSTOMER_REVIEWS: CustomerReview[] = [
+  {
+    id: "rev-1",
+    name: "Aarav Sharma",
+    city: "Delhi",
+    rating: 5,
+    text: "Superb anti-yellowing case! Fits my iPhone like a glove and MagSafe magnet is super strong.",
+    photo: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&auto=format&fit=crop&q=80",
+    productName: "MagSafe Anti-Yellowing Case",
+  },
+  {
+    id: "rev-2",
+    name: "Priya Nair",
+    city: "Bengaluru",
+    rating: 5,
+    text: "Got 3 cases with the bundle discount. Packaging was neat and delivery took just 2 days.",
+    photo: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=300&auto=format&fit=crop&q=80",
+    productName: "Customised Matte Case",
+  },
+  {
+    id: "rev-3",
+    name: "Rohan Verma",
+    city: "Mumbai",
+    rating: 5,
+    text: "Best price-to-quality ratio in India. ₹180 for this MagSafe case is unbelievable.",
+    photo: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=300&auto=format&fit=crop&q=80",
+    productName: "9H Edge Screenguard",
+  },
+  {
+    id: "rev-4",
+    name: "Sneha Patel",
+    city: "Ahmedabad",
+    rating: 4,
+    text: "Loved the custom case designer! Uploaded my pet's photo and print quality is crisp.",
+    photo: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=300&auto=format&fit=crop&q=80",
+    productName: "Design Your Case",
+  },
+  {
+    id: "rev-5",
+    name: "Karan Malhotra",
+    city: "Chandigarh",
+    rating: 5,
+    text: "Picked up from the nearby store within 1 hour. Very helpful staff and genuine gear.",
+    photo: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=300&auto=format&fit=crop&q=80",
+    productName: "65W GaN Fast Charger",
+  },
+];
+
+export const INSTAGRAM_POSTS = [
+  {
+    id: "ig-1",
+    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=400&auto=format&fit=crop&q=80",
+    caption: "iPhone 17 Pro Anti-Yellowing MagSafe Drop Test 🔥",
+    url: "https://instagram.com",
+  },
+  {
+    id: "ig-2",
+    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&auto=format&fit=crop&q=80",
+    caption: "Zero-bubble 9H Tempered Glass installation in 10 sec",
+    url: "https://instagram.com",
+  },
+  {
+    id: "ig-3",
+    image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=400&auto=format&fit=crop&q=80",
+    caption: "Customise your cover with your own artwork 🎨",
+    url: "https://instagram.com",
+  },
+  {
+    id: "ig-4",
+    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&auto=format&fit=crop&q=80",
+    caption: "New Black & Yellow Edition Drops Live Now ⚡",
+    url: "https://instagram.com",
+  },
+];
+
+export const BLOG_POSTS = [
+  {
+    id: "blog-1",
+    title: "Why Anti-Yellowing Cases Matter for iPhone 17 Pro",
+    excerpt: "Learn how German Bayer TPU + PC hybrids keep your clear case crystal clear for months.",
+    date: "Dec 12, 2026",
+    readTime: "3 min read",
+  },
+  {
+    id: "blog-2",
+    title: "Matte vs Clear Tempered Glass: Which Screenguard is Best?",
+    excerpt: "A quick guide for gamers, outdoor users, and creators choosing their next screen protector.",
+    date: "Dec 08, 2026",
+    readTime: "4 min read",
+  },
+];
+
+export interface StoreLocation {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  phone: string;
+  lat: number;
+  lng: number;
+  hours: string;
+}
+
+export const STORE_LOCATIONS: StoreLocation[] = [
+  {
+    id: "store-delhi",
+    name: "SastaCover Flagship - Connaught Place",
+    address: "Shop 14, Block B, Inner Circle, Connaught Place, New Delhi 110001",
+    city: "New Delhi",
+    phone: "+91 98765 43210",
+    lat: 28.6315,
+    lng: 77.2167,
+    hours: "10:30 AM – 9:00 PM",
+  },
+  {
+    id: "store-mumbai",
+    name: "SastaCover Hub - Bandra West",
+    address: "22, Linking Road, Bandra West, Mumbai 400050",
+    city: "Mumbai",
+    phone: "+91 98765 43211",
+    lat: 19.0607,
+    lng: 72.8362,
+    hours: "11:00 AM – 9:30 PM",
+  },
+  {
+    id: "store-blr",
+    name: "SastaCover Studio - Indiranagar",
+    address: "100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038",
+    city: "Bengaluru",
+    phone: "+91 98765 43212",
+    lat: 12.9784,
+    lng: 77.6408,
+    hours: "10:30 AM – 9:00 PM",
+  },
+  {
+    id: "store-chd",
+    name: "SastaCover Express - Sector 17",
+    address: "SCO 45, Sector 17E, Chandigarh 160017",
+    city: "Chandigarh",
+    phone: "+91 98765 43213",
+    lat: 30.7415,
+    lng: 76.7830,
+    hours: "10:00 AM – 8:30 PM",
+  },
 ];

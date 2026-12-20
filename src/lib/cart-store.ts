@@ -5,6 +5,7 @@ interface CartItem {
   productId: string;
   title: string;
   price: number;
+  mrp?: number;
   image: string;
   selectedModel?: string;
   quantity: number;
@@ -18,6 +19,7 @@ interface CartStore {
   addItem: (item: Omit<CartItem, "id" | "quantity">) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
+  clearCart: () => void;
   totalItems: () => number;
   totalPrice: () => number;
 }
@@ -49,6 +51,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   removeItem: (id) => {
     set((state) => ({ items: state.items.filter((item) => item.id !== id) }));
   },
+  clearCart: () => set({ items: [] }),
   updateQuantity: (id, delta) => {
     set((state) => ({
       items: state.items

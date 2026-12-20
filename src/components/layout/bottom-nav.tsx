@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, Grid, Search, ShoppingBag, User } from "lucide-react";
+import { Home, Grid, Palette, Package, ShoppingBag } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/lib/cart-store";
 import { useEffect, useState } from "react";
@@ -18,9 +18,9 @@ export function BottomNav() {
 
   const navItems = [
     { label: "Home", href: "/", icon: Home },
-    { label: "Categories", href: "#categories-section", icon: Grid },
-    { label: "Select Phone", href: "#device-selector", icon: Search },
-    { label: "Account", href: "/account", icon: User },
+    { label: "Shop", href: "/shop", icon: Grid },
+    { label: "Custom", href: "/design-your-case", icon: Palette },
+    { label: "Orders", href: "/orders", icon: Package },
   ];
 
   return (

@@ -1,0 +1,32 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { useCartStore } from "@/lib/cart-store";
+
+export function CartToast() {
+  const items = useCartStore((s) => s.items);
+  const [visible, setVisible] = useState(false);
+  const [lastCount, setLastCount] = useState(0);
+
+  const totalQty = items.reduce((acc, i) => acc + i.quantity, 0);
+
+  useEffect(() => {
+    if (totalQty > lastCount) {
+      setVisible(true);
+      const timer = setTimeout(() => setVisible(false), 2500);
+      setLastCount(totalQty);
+      return () => clearTimeout(timer);
+    }
+    setLastCount(totalQty);
+  }, [totalQty, lastCount]);
+
+  if (!visible) return null;
+
+  return (
+    <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-black text-white border border-yellow-400 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
+      <CheckCircle2 className="w-4 h-4 text-yellow-400 shrink-0" />
+      <span className="text-xs font-black">Added to Bag!</span>
+    </div>
+  );
+}

@@ -1,130 +1,132 @@
-import { ShieldCheck, Truck, RefreshCw, Award } from "lucide-react";
+import { ShieldCheck, Truck, RefreshCw, Award, MessageCircle, Camera, Mail, Phone } from "lucide-react";
 import Link from "next/link";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#090d16] text-slate-600 dark:text-slate-400 pb-20 md:pb-8 transition-colors">
-      {/* Trust & Guarantee Section */}
-      <div className="border-b border-slate-200 dark:border-slate-800/80 py-8 bg-slate-50/50 dark:bg-slate-900/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+    <footer className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0a0a0a] text-zinc-600 dark:text-zinc-400 pb-20 md:pb-8 transition-colors">
+      {/* Trust & Guarantee Bar */}
+      <div className="border-b border-zinc-200 dark:border-zinc-800 py-7 bg-zinc-50 dark:bg-zinc-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-yellow-400 text-black flex items-center justify-center shrink-0">
               <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Pan-India Delivery</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Fast 2-4 day dispatch to 27,000+ PIN codes</p>
+              <h4 className="text-xs sm:text-sm font-bold text-black dark:text-white">Free Shipping ₹500+</h4>
+              <p className="text-[11px] text-zinc-500">Fast 2-4 day Pan-India dispatch</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-black dark:bg-zinc-800 text-yellow-400 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Cash on Delivery</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Pay cash or UPI at your doorstep</p>
+              <h4 className="text-xs sm:text-sm font-bold text-black dark:text-white">100% Prepaid Secure</h4>
+              <p className="text-[11px] text-zinc-500">UPI, GPay, PhonePe &amp; Razorpay</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-yellow-400 text-black flex items-center justify-center shrink-0">
               <RefreshCw className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">7-Day Replacement</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Easy replacement or refund</p>
+              <h4 className="text-xs sm:text-sm font-bold text-black dark:text-white">7-Day Replacement</h4>
+              <p className="text-[11px] text-zinc-500">Hassle-free replacement</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-black dark:bg-zinc-800 text-yellow-400 flex items-center justify-center shrink-0">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">Genuine Gear</h4>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">Military-grade drop tested</p>
+              <h4 className="text-xs sm:text-sm font-bold text-black dark:text-white">Premium Quality</h4>
+              <p className="text-[11px] text-zinc-500">Anti-yellowing &amp; drop-tested</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main Footer Links */}
+      {/* Main Footer Columns (SastaCover style) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
         <div>
-          <h5 className="font-bold text-sm text-slate-900 dark:text-slate-100 mb-3.5">Popular Devices</h5>
-          <ul className="space-y-2.5 text-xs sm:text-sm">
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">iPhone 16 Pro Max Cases</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">Samsung S24 Ultra Glass</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">OnePlus 12 Accessories</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">iQOO & Vivo Covers</Link></li>
+          <h5 className="font-black text-sm text-black dark:text-white mb-3.5 uppercase tracking-wide">
+            Shop Covers
+          </h5>
+          <ul className="space-y-2 text-xs sm:text-sm">
+            <li><Link href="/shop?category=cases-covers" className="hover:text-yellow-500 transition-colors">iPhone 17 &amp; 16 Cases</Link></li>
+            <li><Link href="/shop?category=tempered-glass" className="hover:text-yellow-500 transition-colors">Tempered Screenguards</Link></li>
+            <li><Link href="/shop?category=magsafe" className="hover:text-yellow-500 transition-colors">MagSafe Anti-Yellowing</Link></li>
+            <li><Link href="/design-your-case" className="hover:text-yellow-500 transition-colors">Customised Covers</Link></li>
           </ul>
         </div>
 
         <div>
-          <h5 className="font-bold text-sm text-slate-900 dark:text-slate-100 mb-3.5">Shop Categories</h5>
-          <ul className="space-y-2.5 text-xs sm:text-sm">
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">MagSafe Chargers & Rings</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">GaN 65W/100W Fast Adapters</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">UV Privacy Tempered Glass</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">Car Dashboard Mounts</Link></li>
+          <h5 className="font-black text-sm text-black dark:text-white mb-3.5 uppercase tracking-wide">
+            Customer Care
+          </h5>
+          <ul className="space-y-2 text-xs sm:text-sm">
+            <li><Link href="/orders" className="hover:text-yellow-500 transition-colors">Track Your Order</Link></li>
+            <li><Link href="/shop" className="hover:text-yellow-500 transition-colors">All Products</Link></li>
+            <li><Link href="/cart" className="hover:text-yellow-500 transition-colors">Shopping Cart</Link></li>
+            <li><Link href="/login" className="hover:text-yellow-500 transition-colors">Login / Account</Link></li>
           </ul>
         </div>
 
         <div>
-          <h5 className="font-bold text-sm text-slate-900 dark:text-slate-100 mb-3.5">Customer Support</h5>
+          <h5 className="font-black text-sm text-black dark:text-white mb-3.5 uppercase tracking-wide">
+            Contact Us
+          </h5>
           <ul className="space-y-2.5 text-xs sm:text-sm">
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">Track Your Order</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">Return Policy</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">Shipping Information</Link></li>
-            <li><Link href="#" className="hover:text-blue-500 transition-colors">WhatsApp Support</Link></li>
+            <li className="flex items-center gap-2">
+              <Phone className="w-3.5 h-3.5 text-yellow-500 shrink-0" />
+              <span>+91 98765 43210</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-yellow-500 shrink-0" />
+              <span>support@sastacover.com</span>
+            </li>
           </ul>
         </div>
 
         <div>
-          <h5 className="font-bold text-sm text-slate-900 dark:text-slate-100 mb-3.5">Accepted Payments & Social</h5>
-          <p className="text-xs sm:text-sm mb-3 text-slate-500 dark:text-slate-400 leading-relaxed">
-            UPI (Google Pay, PhonePe, Paytm), Cards & Cash on Delivery.
-          </p>
-          <div className="flex flex-wrap gap-2 text-[10px] font-bold mb-4">
-            <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">GPay</span>
-            <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">PhonePe</span>
-            <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">Paytm</span>
-            <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">COD</span>
-          </div>
-
-          <p className="text-xs font-bold text-slate-900 dark:text-slate-100 mb-2">Connect With Us</p>
-          <div className="flex items-center gap-2 text-xs">
+          <h5 className="font-black text-sm text-black dark:text-white mb-3.5 uppercase tracking-wide">
+            Connect &amp; Pay
+          </h5>
+          <div className="flex flex-col gap-2.5 mb-4">
+            <a
+              href="https://wa.me/919876543210?text=Hi%20SastaCover%2C%20I%20have%20an%20enquiry"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Chat on WhatsApp
+            </a>
             <a
               href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-pink-100 dark:hover:bg-pink-950/40 text-slate-700 dark:text-slate-300 hover:text-pink-600 transition"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-black dark:bg-white text-white dark:text-black hover:bg-yellow-400 hover:text-black font-bold text-xs transition-colors"
             >
-              Instagram
+              <Camera className="w-4 h-4" />
+              Follow on Instagram
             </a>
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition"
-            >
-              X / Twitter
-            </a>
-            <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950/40 text-slate-700 dark:text-slate-300 hover:text-red-600 transition"
-            >
-              YouTube
-            </a>
+          </div>
+          <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+            <span className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">UPI</span>
+            <span className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">Razorpay</span>
+            <span className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">GPay</span>
+            <span className="px-2 py-1 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">PhonePe</span>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-slate-200 dark:border-slate-800 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 text-center text-xs text-slate-500">
-        © 2026 ZapGear India. All rights reserved.
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+        <p>© 2026 SastaCover. All rights reserved.</p>
+        <p>Prepaid Orders Only · Pan-India Express Delivery</p>
       </div>
     </footer>
   );

@@ -1,144 +1,103 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
+import { ShoppingBag, Star, Heart } from "lucide-react";
 import { Product } from "@/data/mock-data";
-import { formatINR } from "@/lib/utils";
 import { useCartStore } from "@/lib/cart-store";
-import { Star, ShoppingBag, Check } from "lucide-react";
 import { useState } from "react";
 
-interface ProductCardProps {
-  product: Product;
-  selectedModel?: string;
-}
-
-export function ProductCard({ product, selectedModel }: ProductCardProps) {
+export function ProductCard({ product }: { product: Product }) {
   const addItem = useCartStore((s) => s.addItem);
+  const openCart = useCartStore((s) => s.openCart);
+  const [wishlisted, setWishlisted] = useState(false);
   const [added, setAdded] = useState(false);
 
-  const handleAddToCart = () => {
-    if (!product.inStock) return;
+  const handleAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     addItem({
       productId: product.id,
       title: product.title,
       price: product.price,
+      mrp: product.mrp,
       image: product.image,
-      selectedModel: selectedModel || product.compatibleModels[0],
+      selectedModel: product.compatibleModels[0] || "Universal",
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
+    openCart();
   };
 
   return (
-    <div className="group rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between w-full">
-      {/* Top Media Container */}
-      <div className="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden">
-        {/* Badges */}
-        <div className="absolute top-2 left-2 z-10 flex flex-col gap-1 items-start">
-          {product.tag && (
-            <span className={`text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md shadow-xs ${
-              product.tag === "Deal of the Day"
-                ? "bg-red-600 text-white"
-                : product.tag === "Bestseller"
-                ? "bg-amber-500 text-white"
-                : "bg-blue-600 text-white"
-            }`}>
-              {product.tag}
-            </span>
-          )}
-          {!product.inStock && (
-            <span className="text-[10px] sm:text-[11px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-200">
-              Out of Stock
-            </span>
-          )}
-        </div>
-
-        {/* Discount Badge */}
-        <span className="absolute top-2 right-2 z-10 text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-md bg-emerald-600 text-white shadow-xs">
-          {product.discountPercent}% OFF
-        </span>
-
-        <img
+    <Link
+      href={`/product/${product.id}`}
+      className="group flex flex-col bg-white dark:bg-zinc-950 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl overflow-hidden hover:border-yellow-400 dark:hover:border-yellow-400 transition-all duration-300 shadow-xs hover:shadow-xl hover:-translate-y-0.5"
+    >
+      {/* Image */}
+      <div className="relative aspect-square bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+        <Image
           src={product.image}
           alt={product.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          fill
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
         />
+        {product.discountPercent > 0 && (
+          <span className="absolute top-2.5 left-2.5 bg-yellow-400 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-xs">
+            {product.discountPercent}% OFF
+          </span>
+        )}
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setWishlisted(!wishlisted);
+          }}
+          aria-label="Wishlist"
+          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center text-zinc-700 dark:text-zinc-200 hover:text-red-500 transition-colors shadow-xs"
+        >
+          <Heart className={`w-4 h-4 ${wishlisted ? "fill-red-500 text-red-500" : ""}`} />
+        </button>
       </div>
 
-      {/* Info Container */}
-      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between">
+      {/* Details */}
+      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2.5">
         <div>
-          {/* Compatible Models Indicator */}
-          <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 line-clamp-1">
-            {product.brand} · Fits {product.compatibleModels[0]}
+          <div className="flex items-center justify-between gap-1 text-[11px] font-bold text-zinc-500 mb-1">
+            <span className="inline-flex items-center gap-1">
+              <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+              <span className="text-zinc-800 dark:text-zinc-200">{product.rating}</span>
+              <span>({product.reviewsCount})</span>
+            </span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 truncate max-w-[90px]">
+              {product.brand}
+            </span>
           </div>
-
-          <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
+          <h3 className="text-xs sm:text-sm font-bold text-black dark:text-white line-clamp-2 leading-snug group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
             {product.title}
           </h3>
-
-          {/* Rating */}
-          <div className="flex items-center gap-1.5 mt-1.5 sm:mt-2">
-            <div className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold">
-              <span>{product.rating}</span>
-              <Star className="w-3 h-3 fill-current" />
-            </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">({product.reviewsCount})</span>
-          </div>
-
-          {/* Key bullets */}
-          <div className="mt-2 space-y-1">
-            {product.features.slice(0, 2).map((feat, idx) => (
-              <p key={idx} className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5 leading-tight">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-                <span className="line-clamp-1">{feat}</span>
-              </p>
-            ))}
-          </div>
         </div>
 
-        {/* Pricing & Add to Cart button (44px min tap height on mobile) */}
-        <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <div>
-            <div className="flex items-baseline gap-1 sm:gap-1.5">
-              <span className="text-sm sm:text-base font-black text-slate-900 dark:text-slate-50">
-                {formatINR(product.price)}
-              </span>
-              <span className="text-xs text-slate-400 line-through">
-                {formatINR(product.mrp)}
-              </span>
-            </div>
-            {product.inStock && product.stockQty < 15 && (
-              <p className="text-[10px] sm:text-[11px] font-bold text-amber-600 dark:text-amber-400">
-                Only {product.stockQty} left!
-              </p>
-            )}
+        <div className="pt-1">
+          <div className="flex items-baseline gap-2 flex-wrap mb-2.5">
+            <span className="text-sm sm:text-base font-black text-black dark:text-white">
+              ₹{product.price}.00
+            </span>
+            <span className="text-xs text-zinc-400 line-through">
+              ₹{product.mrp}.00
+            </span>
           </div>
 
           <button
-            onClick={handleAddToCart}
+            onClick={handleAdd}
             disabled={!product.inStock}
-            className={`min-h-[40px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs ${
-              !product.inStock
-                ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
-                : added
-                ? "bg-emerald-600 text-white"
-                : "bg-blue-600 hover:bg-blue-700 text-white active:scale-95"
-            }`}
+            className="w-full py-2.5 px-3 rounded-xl bg-black dark:bg-yellow-400 text-white dark:text-black hover:bg-yellow-400 hover:text-black dark:hover:bg-yellow-300 font-black text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
           >
-            {added ? (
-              <>
-                <Check className="w-3.5 h-3.5" />
-                <span>Added</span>
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span>Add</span>
-              </>
-            )}
+            <ShoppingBag className="w-3.5 h-3.5" />
+            {!product.inStock ? "Out of Stock" : added ? "Added ✓" : "Add to Cart"}
           </button>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/layout/header";
@@ -7,10 +8,17 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SocialShareWidget } from "@/components/common/social-share-widget";
+import { CartToast } from "@/components/common/toast";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -25,10 +33,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zapgear.in"),
+  metadataBase: new URL("https://sastacover.com"),
   title: {
-    default: "ZapGear India | Best Cases, Screen Protectors & Fast Chargers",
-    template: "%s | ZapGear India",
+    default: "SastaCover | Best Cases, Screen Protectors & Fast Chargers",
+    template: "%s | SastaCover",
   },
   description:
     "Shop premium drop-tested phone cases, 9H tempered glass, 65W GaN chargers and MagSafe accessories for iPhone, Samsung, OnePlus & more across India with Free Delivery & COD.",
@@ -41,9 +49,9 @@ export const metadata: Metadata = {
     "OnePlus 12 covers",
     "Cash on delivery phone accessories",
   ],
-  authors: [{ name: "ZapGear India" }],
-  creator: "ZapGear India",
-  publisher: "ZapGear India",
+  authors: [{ name: "SastaCover" }],
+  creator: "SastaCover",
+  publisher: "SastaCover",
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -55,9 +63,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://zapgear.in",
-    siteName: "ZapGear India",
-    title: "ZapGear India | Style & Armour for Your Phone",
+    url: "https://sastacover.com",
+    siteName: "SastaCover",
+    title: "SastaCover | Style & Armour for Your Phone",
     description:
       "Engineered mobile accessories with 10ft drop protection, 9H privacy tempered glass & 65W GaN fast chargers with pan-India Cash on Delivery.",
     images: [
@@ -65,20 +73,20 @@ export const metadata: Metadata = {
         url: "/og-image.svg",
         width: 1200,
         height: 630,
-        alt: "ZapGear India - Mobile Accessories Store",
+        alt: "SastaCover - Mobile Accessories Store",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ZapGear India | Best Mobile Cases, Glass & GaN Chargers",
+    title: "SastaCover | Best Mobile Cases, Glass & GaN Chargers",
     description:
       "Drop-tested cases, scratch-free glass guards, and super-fast chargers for Apple, Samsung, OnePlus & more. Free express delivery on orders over ₹499.",
     images: ["/og-image.svg"],
-    creator: "@ZapGearIndia",
+    creator: "@sastacover",
   },
   alternates: {
-    canonical: "https://zapgear.in",
+    canonical: "https://sastacover.com",
   },
 };
 
@@ -88,17 +96,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="overflow-x-hidden">
+    <html lang="en" suppressHydrationWarning className="dark overflow-x-clip">
       <body
-        className={`${inter.className} antialiased bg-[#f8fafc] dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white overflow-x-hidden w-full max-w-full`}
+        className={`${inter.className} ${spaceGrotesk.variable} antialiased bg-white dark:bg-[#0a0a0a] text-zinc-950 dark:text-zinc-50 min-h-screen flex flex-col selection:bg-yellow-400 selection:text-black overflow-x-clip w-full max-w-full`}
       >
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <Header />
-          <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-2 overflow-x-hidden">{children}</main>
+          <main className="flex-1 w-full pt-32 md:pt-36 pb-2 overflow-x-clip">{children}</main>
           <Footer />
-          <BottomNav />
+          <Suspense fallback={null}>
+            <BottomNav />
+          </Suspense>
           <CartDrawer />
           <SocialShareWidget />
+          <CartToast />
         </ThemeProvider>
       </body>
     </html>
