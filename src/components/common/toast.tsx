@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useCartStore } from "@/lib/cart-store";
 
 export function CartToast() {
   const items = useCartStore((s) => s.items);
   const [visible, setVisible] = useState(false);
-  const [lastCount, setLastCount] = useState(0);
+  const prevCountRef = useRef(0);
 
   const totalQty = items.reduce((acc, i) => acc + i.quantity, 0);
 
   useEffect(() => {
-    if (totalQty > lastCount) {
+    if (totalQty > prevCountRef.current) {
       setVisible(true);
+      prevCountRef.current = totalQty;
       const timer = setTimeout(() => setVisible(false), 2500);
-      setLastCount(totalQty);
       return () => clearTimeout(timer);
     }
-    setLastCount(totalQty);
-  }, [totalQty, lastCount]);
+    prevCountRef.current = totalQty;
+  }, [totalQty]);
 
   if (!visible) return null;
 
