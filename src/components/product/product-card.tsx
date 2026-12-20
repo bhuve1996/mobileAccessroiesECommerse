@@ -40,6 +40,7 @@ export function ProductCard({ product }: { product: Product }) {
           src={product.image}
           alt={product.title}
           fill
+          sizes="(max-width: 768px) 50vw, 20vw"
           className="object-cover group-hover:scale-105 transition-transform duration-500"
         />
         {product.discountPercent > 0 && (

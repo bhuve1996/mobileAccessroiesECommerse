@@ -35,6 +35,7 @@ export function CategoryGrid() {
                 src={cat.image}
                 alt={cat.name}
                 fill
+                sizes="(max-width: 768px) 30vw, 15vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
               />
             </div>

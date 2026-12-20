@@ -44,7 +44,7 @@ export function HomepageBanner() {
           {/* Right Visual */}
           <div className="md:col-span-5 relative h-48 sm:h-60 md:h-72 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900">
             <Image
-              src="https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=900&auto=format&fit=crop&q=80"
+              src="/images/homepage-banner.jpg"
               alt="SastaCover MagSafe Cases"
               fill
               className="object-cover"

@@ -41,7 +41,7 @@ export const CATEGORIES: Category[] = [
     iconName: "Shield",
     count: "450+ styles",
     tag: "Most Popular",
-    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/magsafe-case.jpg",
   },
   {
     id: "tempered-glass",
@@ -50,7 +50,7 @@ export const CATEGORIES: Category[] = [
     iconName: "Maximize2",
     count: "9H Edge-to-Edge",
     tag: "High Demand",
-    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/tempered-glass.jpg",
   },
   {
     id: "fast-chargers",
@@ -59,7 +59,7 @@ export const CATEGORIES: Category[] = [
     iconName: "Zap",
     count: "Up to 120W",
     tag: "Fast Charging",
-    image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/fast-charger.jpg",
   },
   {
     id: "cables",
@@ -67,7 +67,7 @@ export const CATEGORIES: Category[] = [
     slug: "cables",
     iconName: "Cable",
     count: "Type-C & Lightning",
-    image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/braided-cable.jpg",
   },
   {
     id: "magsafe",
@@ -76,7 +76,7 @@ export const CATEGORIES: Category[] = [
     iconName: "Disc",
     count: "Qi2 Compatible",
     tag: "Trending",
-    image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/custom-cases.jpg",
   },
   {
     id: "car-accessories",
@@ -84,7 +84,7 @@ export const CATEGORIES: Category[] = [
     slug: "car-accessories",
     iconName: "Compass",
     count: "Heavy Duty Grip",
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/car-mount.jpg",
   },
 ];
 
@@ -142,7 +142,7 @@ export const FEATURED_PRODUCTS: Product[] = [
     tag: "Bestseller",
     inStock: true,
     stockQty: 18,
-    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/magsafe-case.jpg",
     features: ["Strong N52 MagSafe Ring", "Anti-Fingerprint Matte", "10ft Drop Certified"],
   },
   {
@@ -159,7 +159,7 @@ export const FEATURED_PRODUCTS: Product[] = [
     tag: "Deal of the Day",
     inStock: true,
     stockQty: 8,
-    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/tempered-glass.jpg",
     features: ["Curved Edge Fit", "28° Privacy Shield", "Ultrasonic Fingerprint Support"],
   },
   {
@@ -176,7 +176,7 @@ export const FEATURED_PRODUCTS: Product[] = [
     tag: "Trending",
     inStock: true,
     stockQty: 34,
-    image: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/fast-charger.jpg",
     features: ["PD 3.0 & PPS 45W Samsung support", "Over-heat Protection", "Compact Foldable Pin"],
   },
   {
@@ -192,7 +192,7 @@ export const FEATURED_PRODUCTS: Product[] = [
     reviewsCount: 640,
     inStock: true,
     stockQty: 52,
-    image: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/braided-cable.jpg",
     features: ["Real-time Wattage Display", "E-Marker Chip", "30,000+ Bend Tested"],
   },
   {
@@ -209,7 +209,7 @@ export const FEATURED_PRODUCTS: Product[] = [
     tag: "Trending",
     inStock: true,
     stockQty: 12,
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/car-mount.jpg",
     features: ["Automatic Clamping / MagSafe", "360° Ball Joint", "Vent & Dashboard Mount"],
   },
   {
@@ -243,7 +243,7 @@ export const FEATURED_PRODUCTS: Product[] = [
     tag: "Bestseller",
     inStock: true,
     stockQty: 10,
-    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/magsafe-case.jpg",
     features: [
       "MagSafe Case Anti-Yellow Black Border",
       "Strong N52 Magnetic Ring",
@@ -264,7 +264,7 @@ export const FEATURED_PRODUCTS: Product[] = [
     tag: "Trending",
     inStock: true,
     stockQty: 18,
-    image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=600&auto=format&fit=crop&q=80",
+    image: "/images/products/custom-cases.jpg",
     features: [
       "15W Qi2 Fast Magnetic Wireless Charging",
       "Braided 1.5m USB-C Cable Included",
@@ -292,7 +292,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     city: "Delhi",
     rating: 5,
     text: "Superb anti-yellowing case! Fits my iPhone like a glove and MagSafe magnet is super strong.",
-    photo: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&auto=format&fit=crop&q=80",
+    photo: "/images/products/car-mount.jpg",
     productName: "MagSafe Anti-Yellowing Case",
   },
   {
@@ -301,7 +301,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     city: "Bengaluru",
     rating: 5,
     text: "Got 3 cases with the bundle discount. Packaging was neat and delivery took just 2 days.",
-    photo: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=300&auto=format&fit=crop&q=80",
+    photo: "/images/products/magsafe-case.jpg",
     productName: "Customised Matte Case",
   },
   {
@@ -310,7 +310,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     city: "Mumbai",
     rating: 5,
     text: "Best price-to-quality ratio in India. ₹180 for this MagSafe case is unbelievable.",
-    photo: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=300&auto=format&fit=crop&q=80",
+    photo: "/images/products/tempered-glass.jpg",
     productName: "9H Edge Screenguard",
   },
   {
@@ -319,7 +319,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     city: "Ahmedabad",
     rating: 4,
     text: "Loved the custom case designer! Uploaded my pet's photo and print quality is crisp.",
-    photo: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=300&auto=format&fit=crop&q=80",
+    photo: "/images/products/custom-cases.jpg",
     productName: "Design Your Case",
   },
   {
@@ -328,7 +328,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     city: "Chandigarh",
     rating: 5,
     text: "Picked up from the nearby store within 1 hour. Very helpful staff and genuine gear.",
-    photo: "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=300&auto=format&fit=crop&q=80",
+    photo: "/images/products/fast-charger.jpg",
     productName: "65W GaN Fast Charger",
   },
 ];
@@ -336,25 +336,25 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
 export const INSTAGRAM_POSTS = [
   {
     id: "ig-1",
-    image: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=400&auto=format&fit=crop&q=80",
+    image: "/images/products/magsafe-case.jpg",
     caption: "iPhone 17 Pro Anti-Yellowing MagSafe Drop Test 🔥",
     url: "https://instagram.com",
   },
   {
     id: "ig-2",
-    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&auto=format&fit=crop&q=80",
+    image: "/images/products/tempered-glass.jpg",
     caption: "Zero-bubble 9H Tempered Glass installation in 10 sec",
     url: "https://instagram.com",
   },
   {
     id: "ig-3",
-    image: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=400&auto=format&fit=crop&q=80",
+    image: "/images/products/custom-cases.jpg",
     caption: "Customise your cover with your own artwork 🎨",
     url: "https://instagram.com",
   },
   {
     id: "ig-4",
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&auto=format&fit=crop&q=80",
+    image: "/images/products/car-mount.jpg",
     caption: "New Black & Yellow Edition Drops Live Now ⚡",
     url: "https://instagram.com",
   },
