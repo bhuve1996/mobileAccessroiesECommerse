@@ -33,7 +33,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sastacover.com"),
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "https://sastacover.com"
+  ),
   title: {
     default: "SastaCover | Best Cases, Screen Protectors & Fast Chargers",
     template: "%s | SastaCover",
