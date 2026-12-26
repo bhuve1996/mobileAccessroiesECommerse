@@ -41,7 +41,7 @@ function OrdersContent() {
       </p>
 
       {newOrderId && (
-        <div className="mb-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 flex items-center gap-3">
+        <div className="mb-6 p-4 rounded-[4px] bg-emerald-500/15 border border-emerald-500/40 flex items-center gap-3">
           <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
           <div className="text-xs sm:text-sm font-bold text-black dark:text-white">
             Order <span className="font-black">{newOrderId}</span> confirmed! Confirmation sent to your WhatsApp &amp; Gmail.
@@ -50,12 +50,12 @@ function OrdersContent() {
       )}
 
       {orders.length === 0 ? (
-        <div className="p-10 text-center bg-zinc-50 dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-3">
+        <div className="p-10 text-center bg-zinc-50 dark:bg-zinc-900 rounded-[4px] border border-zinc-200 dark:border-zinc-800 space-y-3">
           <Package className="w-8 h-8 text-zinc-400 mx-auto" />
           <p className="text-sm font-bold text-zinc-500">No orders placed yet.</p>
           <Link
             href="/shop"
-            className="inline-block px-5 py-2.5 rounded-xl bg-yellow-400 text-black font-black text-xs"
+            className="inline-block px-5 py-2.5 rounded-[4px] bg-yellow-400 text-black font-black text-xs"
           >
             Start Shopping
           </Link>
@@ -65,7 +65,7 @@ function OrdersContent() {
           {orders.map((order) => (
             <div
               key={order.id}
-              className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
+              className="p-5 rounded-[4px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
             >
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>

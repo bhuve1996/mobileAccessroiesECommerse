@@ -72,7 +72,7 @@ function ShopContent() {
         <div className="space-y-1.5">
           <button
             onClick={() => setSelectedCategory("all")}
-            className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+            className={`w-full text-left px-3 py-2 rounded-[4px] text-xs font-bold transition-colors ${
               selectedCategory === "all"
                 ? "bg-yellow-400 text-black"
                 : "hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
@@ -84,7 +84,7 @@ function ShopContent() {
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.slug)}
-              className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+              className={`w-full text-left px-3 py-2 rounded-[4px] text-xs font-bold transition-colors ${
                 selectedCategory === cat.slug
                   ? "bg-yellow-400 text-black"
                   : "hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300"
@@ -103,7 +103,7 @@ function ShopContent() {
         <select
           value={selectedModel}
           onChange={(e) => setSelectedModel(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-semibold text-zinc-900 dark:text-zinc-100"
+          className="w-full px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-semibold text-zinc-900 dark:text-zinc-100"
         >
           <option value="">All Models</option>
           {allModels.map((m) => (
@@ -141,7 +141,7 @@ function ShopContent() {
           setSelectedModel("");
           setMaxPrice(3000);
         }}
-        className="w-full py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-900 transition"
+        className="w-full py-2 rounded-[4px] border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:bg-zinc-100 dark:hover:bg-zinc-900 transition"
       >
         Reset Filters
       </button>
@@ -166,7 +166,7 @@ function ShopContent() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-bold"
+            className="px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-bold"
           >
             <option value="featured">Sort: Featured</option>
             <option value="price-asc">Price: Low to High</option>
@@ -176,7 +176,7 @@ function ShopContent() {
 
           <button
             onClick={() => setMobileFiltersOpen(true)}
-            className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black dark:bg-yellow-400 text-white dark:text-black text-xs font-black"
+            className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] bg-black dark:bg-yellow-400 text-white dark:text-black text-xs font-black"
           >
             <SlidersHorizontal className="w-4 h-4" />
             Filters
@@ -186,14 +186,14 @@ function ShopContent() {
 
       <div className="flex gap-6 items-start">
         {/* Left Sidebar Filter (Desktop) */}
-        <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sticky top-24">
+        <aside className="hidden lg:block w-64 shrink-0 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] p-5 sticky top-24">
           {FilterSidebar}
         </aside>
 
         {/* Horizontal 3-Grid Layout (2 on mobile, 3 on md/lg+) */}
         <div className="flex-1">
           {filteredProducts.length === 0 ? (
-            <div className="p-12 text-center bg-zinc-50 dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800">
+            <div className="p-12 text-center bg-zinc-50 dark:bg-zinc-900 rounded-[4px] border border-zinc-200 dark:border-zinc-800">
               <p className="text-sm font-bold text-zinc-600 dark:text-zinc-400">
                 No products match your selected filters.
               </p>

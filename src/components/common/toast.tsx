@@ -24,7 +24,7 @@ export function CartToast() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-black text-white border border-yellow-400 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
+    <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex items-center gap-2.5 px-4 py-3 rounded-[4px] bg-black text-white border border-yellow-400 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-200">
       <CheckCircle2 className="w-4 h-4 text-yellow-400 shrink-0" />
       <span className="text-xs font-black">Added to Bag!</span>
     </div>

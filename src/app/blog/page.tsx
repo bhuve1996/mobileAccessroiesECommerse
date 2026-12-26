@@ -24,7 +24,7 @@ export default function BlogPage() {
           <Link
             key={blog.id}
             href={`/blog/${blog.id}`}
-            className="group p-6 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 transition-colors flex flex-col justify-between gap-4"
+            className="group p-6 rounded-[4px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 transition-colors flex flex-col justify-between gap-4"
           >
             <div>
               <div className="flex items-center gap-2 text-[11px] font-bold text-yellow-600 dark:text-yellow-400 uppercase tracking-wider mb-2">

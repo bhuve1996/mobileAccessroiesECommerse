@@ -35,7 +35,7 @@ export function BottomNav() {
               href={item.href}
               className={`flex flex-col items-center justify-center py-1 transition-colors ${
                 isActive
-                  ? "text-blue-600 dark:text-blue-400 font-semibold"
+                  ? "text-yellow-600 dark:text-yellow-400 font-black"
                   : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
               }`}
             >
@@ -53,7 +53,7 @@ export function BottomNav() {
           <div className="relative">
             <ShoppingBag className="w-4 h-4 mb-0.5" />
             {itemsCount > 0 && (
-              <span className="absolute -top-1.5 -right-2 bg-blue-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              <span className="absolute -top-1.5 -right-2 bg-yellow-400 text-black text-[9px] font-black w-4 h-4 rounded-[4px] flex items-center justify-center">
                 {itemsCount}
               </span>
             )}

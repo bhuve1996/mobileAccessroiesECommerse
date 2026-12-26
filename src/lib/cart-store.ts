@@ -8,6 +8,7 @@ interface CartItem {
   mrp?: number;
   image: string;
   selectedModel?: string;
+  customDetails?: string;
   quantity: number;
 }
 

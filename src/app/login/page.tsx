@@ -26,7 +26,7 @@ export default function LoginPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 space-y-5 shadow-sm">
+      <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] p-6 space-y-5 shadow-sm">
         <div>
           <h1 className="text-xl font-black text-black dark:text-white">
             Login / Sign Up
@@ -40,7 +40,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setMethod("email")}
-            className={`py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1 border ${
+            className={`py-2 rounded-[4px] text-xs font-black flex items-center justify-center gap-1 border ${
               method === "email"
                 ? "bg-yellow-400 text-black border-yellow-400"
                 : "border-zinc-200 dark:border-zinc-800 text-zinc-500"
@@ -51,7 +51,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setMethod("whatsapp")}
-            className={`py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1 border ${
+            className={`py-2 rounded-[4px] text-xs font-black flex items-center justify-center gap-1 border ${
               method === "whatsapp"
                 ? "bg-yellow-400 text-black border-yellow-400"
                 : "border-zinc-200 dark:border-zinc-800 text-zinc-500"
@@ -62,7 +62,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setMethod("sms")}
-            className={`py-2 rounded-xl text-xs font-black flex items-center justify-center gap-1 border ${
+            className={`py-2 rounded-[4px] text-xs font-black flex items-center justify-center gap-1 border ${
               method === "sms"
                 ? "bg-yellow-400 text-black border-yellow-400"
                 : "border-zinc-200 dark:border-zinc-800 text-zinc-500"
@@ -82,11 +82,11 @@ export default function LoginPage() {
               placeholder={
                 method === "email" ? "Enter your Gmail / Email" : "Enter 10-digit mobile number"
               }
-              className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm font-semibold"
+              className="w-full px-4 py-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm font-semibold"
             />
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-black dark:bg-yellow-400 text-yellow-400 dark:text-black font-black text-sm flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-[4px] bg-black dark:bg-yellow-400 text-yellow-400 dark:text-black font-black text-sm flex items-center justify-center gap-2"
             >
               Send OTP <ArrowRight className="w-4 h-4" />
             </button>
@@ -101,11 +101,11 @@ export default function LoginPage() {
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               placeholder="Enter 4-digit OTP"
-              className="w-full px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm font-semibold"
+              className="w-full px-4 py-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm font-semibold"
             />
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-yellow-400 text-black font-black text-sm"
+              className="w-full py-3 rounded-[4px] bg-yellow-400 text-black font-black text-sm"
             >
               Verify &amp; Continue
             </button>

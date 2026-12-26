@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTS } from "@/data/mock-data";
+import { BRANDS, PRODUCTS } from "@/data/mock-data";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://sastacover.com";
@@ -26,5 +26,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...productRoutes];
+  const brandRoutes = BRANDS.map((b) => ({
+    url: `${baseUrl}/brand/${b.slug}`,
+    lastModified: new Date("2026-12-26"),
+    changeFrequency: "weekly" as const,
+    priority: 0.75,
+  }));
+
+  return [...staticRoutes, ...brandRoutes, ...productRoutes];
 }

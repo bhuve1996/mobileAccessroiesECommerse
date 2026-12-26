@@ -1,218 +1,386 @@
 "use client";
 
-import { useState } from "react";
-import { Upload, Type, Smartphone, ShoppingBag, Palette, RotateCw } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  Upload,
+  Type,
+  Smartphone,
+  ShoppingBag,
+  Palette,
+  RotateCw,
+  ZoomIn,
+  ZoomOut,
+  Move,
+  Sticker,
+  Check,
+  RefreshCw,
+} from "lucide-react";
 import { BRANDS } from "@/data/mock-data";
 import { useCartStore } from "@/lib/cart-store";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
+
+type ToolTab = "model" | "photo" | "text" | "color" | "stickers";
+
+const STICKER_PRESETS = ["🔥", "⚡", "👑", "💛", "🖤", "🚀", "✨", "🇮🇳"];
 
 export default function DesignYourCasePage() {
   const addItem = useCartStore((s) => s.addItem);
   const openCart = useCartStore((s) => s.openCart);
 
   const allModels = BRANDS.flatMap((b) => b.models);
-  const [selectedModel, setSelectedModel] = useState(allModels[0] || "iPhone 16 Pro Max");
+  const [activeTool, setActiveTool] = useState<ToolTab>("photo");
+  const [selectedModel, setSelectedModel] = useState(allModels[0] || "iPhone 17 Pro Max");
   const [caseColor, setCaseColor] = useState("#0a0a0a");
   const [customText, setCustomText] = useState("SASTACOVER");
   const [textColor, setTextColor] = useState("#facc15");
+  const [textSize, setTextSize] = useState(18);
+  const [fontStyle, setFontStyle] = useState<"sans" | "mono" | "serif">("sans");
+  const [selectedSticker, setSelectedSticker] = useState<string | null>(null);
+  const [showMagsafe, setShowMagsafe] = useState(true);
+
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [imageZoom, setImageZoom] = useState(1);
   const [imageFit, setImageFit] = useState<"cover" | "contain">("cover");
   const [imageRotation, setImageRotation] = useState(0);
-  const [showMagsafe, setShowMagsafe] = useState(true);
-  const [fontStyle, setFontStyle] = useState<"sans" | "mono" | "serif">("sans");
+
+  // Finger-friendly 2D drag positions (px offset from center)
+  const [imgPos, setImgPos] = useState({ x: 0, y: 0 });
+  const [textPos, setTextPos] = useState({ x: 0, y: 70 });
+  const [draggingTarget, setDraggingTarget] = useState<"image" | "text" | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; origX: number; origY: number }>({
+    x: 0,
+    y: 0,
+    origX: 0,
+    origY: 0,
+  });
+
+  const [addedFeedback, setAddedFeedback] = useState(false);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => setUploadedImage(reader.result as string);
+    reader.onload = () => {
+      setUploadedImage(reader.result as string);
+      setImgPos({ x: 0, y: 0 });
+    };
     reader.readAsDataURL(file);
   };
 
+  const startDrag = (target: "image" | "text", e: React.PointerEvent) => {
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    setDraggingTarget(target);
+    const orig = target === "image" ? imgPos : textPos;
+    dragStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      origX: orig.x,
+      origY: orig.y,
+    };
+  };
+
+  const onDrag = (e: React.PointerEvent) => {
+    if (!draggingTarget) return;
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+    const next = {
+      x: Math.max(-90, Math.min(90, dragStartRef.current.origX + dx)),
+      y: Math.max(-160, Math.min(160, dragStartRef.current.origY + dy)),
+    };
+    if (draggingTarget === "image") setImgPos(next);
+    else setTextPos(next);
+  };
+
+  const endDrag = () => {
+    setDraggingTarget(null);
+  };
+
+  const handleReset = () => {
+    setImgPos({ x: 0, y: 0 });
+    setTextPos({ x: 0, y: 70 });
+    setImageZoom(1);
+    setImageRotation(0);
+    setImageFit("cover");
+    setSelectedSticker(null);
+  };
+
   const handleAddCustomCase = () => {
+    const summaryParts = [
+      `Model: ${selectedModel}`,
+      `Bg: ${caseColor}`,
+      customText ? `Text: "${customText}" (${fontStyle})` : null,
+      uploadedImage ? `Photo (${Math.round(imageZoom * 100)}%, ${imageRotation}°)` : null,
+      selectedSticker ? `Sticker: ${selectedSticker}` : null,
+      showMagsafe ? "MagSafe Ring" : "No Ring",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
     addItem({
       productId: `custom-${Date.now()}`,
-      title: `Customised Case (${customText || "Photo"})`,
+      title: `Custom 2D Case — ${customText || "Custom Print"}`,
       price: 299,
       mrp: 599,
-      image:
-        uploadedImage ||
-        "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=600&auto=format&fit=crop&q=80",
+      image: uploadedImage || "/images/products/custom-cases.jpg",
       selectedModel,
+      customDetails: summaryParts,
     });
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1600);
     openCart();
   };
 
+  const tools: { id: ToolTab; label: string; icon: typeof Upload }[] = [
+    { id: "model", label: "Model", icon: Smartphone },
+    { id: "photo", label: "Photo", icon: Upload },
+    { id: "text", label: "Text", icon: Type },
+    { id: "color", label: "Color", icon: Palette },
+    { id: "stickers", label: "Stickers", icon: Sticker },
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-5">
-      <Breadcrumbs items={[{ label: "Design Your Case" }]} />
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400 text-black text-xs font-black mb-2">
-          <Palette className="w-3.5 h-3.5" />
-          CUSTOM CASE STUDIO
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-black text-black dark:text-white">
-          Design Your Own Phone Case
-        </h1>
-        <p className="text-xs sm:text-sm text-zinc-500">
-          Pick your model, upload a photo, add custom text, and preview live. ₹299 only!
-        </p>
+    <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-4 space-y-4">
+      <Breadcrumbs items={[{ label: "Customize Case" }]} />
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 className="text-lg sm:text-2xl font-black text-black dark:text-white">
+            Design Your Case (2D Studio)
+          </h1>
+          <p className="text-[11px] sm:text-xs text-zinc-500">
+            Drag photo or text with your finger to position · Custom print ₹299
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleReset}
+          className="w-fit inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-zinc-300 dark:border-zinc-700 text-xs font-bold hover:border-yellow-400"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          Reset Canvas
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        {/* Live Case Preview */}
-        <div className="flex justify-center p-8 bg-zinc-100 dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800">
+      {/* Horizontal Tool Navigation Bar (VMobileCity style) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        {tools.map((tool) => {
+          const Icon = tool.icon;
+          const active = activeTool === tool.id;
+          return (
+            <button
+              key={tool.id}
+              type="button"
+              onClick={() => setActiveTool(tool.id)}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] text-xs font-black border transition-colors ${
+                active
+                  ? "bg-yellow-400 text-black border-yellow-400"
+                  : "bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-yellow-400"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tool.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        {/* 2D Interactive Touch Canvas */}
+        <div className="md:col-span-5 flex flex-col items-center justify-center p-5 bg-zinc-100 dark:bg-zinc-900 rounded-[4px] border border-zinc-200 dark:border-zinc-800">
           <div
-            className="relative w-56 h-[420px] rounded-[40px] border-[6px] border-zinc-800 shadow-2xl overflow-hidden flex items-center justify-center"
+            className="relative w-52 h-[390px] rounded-[34px] border-[5px] border-zinc-800 shadow-xl overflow-hidden flex items-center justify-center select-none touch-none"
             style={{ backgroundColor: caseColor }}
+            onPointerMove={onDrag}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
           >
-            {/* Camera Bump */}
-            <div className="absolute top-4 left-4 w-16 h-16 rounded-2xl bg-black/80 border border-zinc-700 z-20 flex items-center justify-center">
-              <div className="w-5 h-5 rounded-full bg-zinc-900 border border-zinc-600" />
+            {/* Camera Cutout */}
+            <div className="pointer-events-none absolute top-3.5 left-3.5 w-14 h-14 rounded-xl bg-black/90 border border-zinc-700 z-30 flex items-center justify-center">
+              <div className="grid grid-cols-2 gap-1">
+                <div className="w-3.5 h-3.5 rounded-full bg-zinc-800 border border-zinc-600" />
+                <div className="w-3.5 h-3.5 rounded-full bg-zinc-800 border border-zinc-600" />
+                <div className="w-3.5 h-3.5 rounded-full bg-zinc-800 border border-zinc-600" />
+              </div>
             </div>
 
+            {/* Draggable Photo Layer */}
             {uploadedImage && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={uploadedImage}
                 alt="Custom upload"
-                className="absolute inset-0 w-full h-full transition-transform duration-150"
+                onPointerDown={(e) => startDrag("image", e)}
+                className="absolute inset-0 w-full h-full cursor-move touch-none z-10"
                 style={{
                   objectFit: imageFit,
-                  transform: `scale(${imageZoom}) rotate(${imageRotation}deg)`,
+                  transform: `translate(${imgPos.x}px, ${imgPos.y}px) scale(${imageZoom}) rotate(${imageRotation}deg)`,
                 }}
               />
             )}
 
+            {/* MagSafe Ring Guide */}
             {showMagsafe && (
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-                <div className="w-24 h-24 rounded-full border-4 border-white/40 flex items-center justify-center">
-                  <div className="w-1.5 h-6 bg-white/40 rounded-full translate-y-14" />
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-20">
+                <div className="w-20 h-20 rounded-full border-4 border-white/35 flex items-center justify-center">
+                  <div className="w-1 h-5 bg-white/35 rounded-full translate-y-12" />
                 </div>
               </div>
             )}
 
-            {customText && (
-              <span
-                className={`relative z-20 font-black text-xl tracking-widest text-center px-4 drop-shadow-md break-words ${
-                  fontStyle === "mono" ? "font-mono" : fontStyle === "serif" ? "font-serif" : "font-sans"
-                }`}
-                style={{ color: textColor }}
-              >
-                {customText}
+            {/* Sticker */}
+            {selectedSticker && (
+              <span className="pointer-events-none absolute bottom-12 right-4 text-3xl z-20">
+                {selectedSticker}
               </span>
             )}
-          </div>
-        </div>
 
-        {/* Controls */}
-        <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-5">
-          <div>
-            <label className="text-xs font-black uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 mb-2">
-              <Smartphone className="w-3.5 h-3.5" /> 1. Select Phone Model
-            </label>
-            <select
-              value={selectedModel}
-              onChange={(e) => setSelectedModel(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm font-bold"
-            >
-              {allModels.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="text-xs font-black uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 mb-2">
-              <Upload className="w-3.5 h-3.5" /> 2. Upload Photo (Optional)
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="w-full text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-yellow-400 file:text-black file:font-black cursor-pointer"
-            />
-            {uploadedImage && (
-              <div className="mt-3 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-zinc-600 dark:text-zinc-300">
-                    Image Fit
-                  </span>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setImageFit("cover")}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${
-                        imageFit === "cover"
-                          ? "bg-yellow-400 text-black"
-                          : "bg-white dark:bg-zinc-800 text-zinc-500"
-                      }`}
-                    >
-                      Fill Cover
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setImageFit("contain")}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${
-                        imageFit === "contain"
-                          ? "bg-yellow-400 text-black"
-                          : "bg-white dark:bg-zinc-800 text-zinc-500"
-                      }`}
-                    >
-                      Fit Image
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setImageRotation((r) => (r + 90) % 360)}
-                      className="px-2.5 py-1 rounded-lg text-[11px] font-black bg-black dark:bg-white text-yellow-400 dark:text-black inline-flex items-center gap-1"
-                    >
-                      <RotateCw className="w-3 h-3" />
-                      Rotate ({imageRotation}°)
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-xs font-bold text-zinc-600 dark:text-zinc-300 mb-1">
-                    <span>Zoom</span>
-                    <span>{Math.round(imageZoom * 100)}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.5}
-                    max={2.5}
-                    step={0.1}
-                    value={imageZoom}
-                    onChange={(e) => setImageZoom(Number(e.target.value))}
-                    className="w-full accent-yellow-400 touch-none"
-                  />
-                </div>
+            {/* Draggable Text Layer */}
+            {customText && (
+              <div
+                onPointerDown={(e) => startDrag("text", e)}
+                className={`relative z-30 font-black tracking-wider text-center px-3 py-1 cursor-move touch-none border border-dashed border-transparent hover:border-yellow-400/80 ${
+                  fontStyle === "mono" ? "font-mono" : fontStyle === "serif" ? "font-serif" : "font-sans"
+                }`}
+                style={{
+                  color: textColor,
+                  fontSize: `${textSize}px`,
+                  transform: `translate(${textPos.x}px, ${textPos.y}px)`,
+                }}
+              >
+                {customText}
               </div>
             )}
           </div>
 
-          <div>
-            <label className="text-xs font-black uppercase tracking-wider text-zinc-500 flex items-center gap-1.5 mb-2">
-              <Type className="w-3.5 h-3.5" /> 3. Custom Text
-            </label>
-            <input
-              type="text"
-              maxLength={18}
-              value={customText}
-              onChange={(e) => setCustomText(e.target.value)}
-              placeholder="Enter your name or quote"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm font-bold"
-            />
-            <div className="flex items-center justify-between gap-2 mt-2">
-              <div className="flex gap-1.5">
+          <p className="mt-2.5 text-[11px] font-bold text-zinc-500 flex items-center gap-1">
+            <Move className="w-3 h-3 text-yellow-500" />
+            Touch &amp; drag photo or text directly on case
+          </p>
+        </div>
+
+        {/* Horizontal Tool Controls + Prominent Add to Cart */}
+        <div className="md:col-span-7 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] p-4 sm:p-5 space-y-4">
+          {/* Active Tool Panel */}
+          {activeTool === "model" && (
+            <div className="space-y-3">
+              <label className="text-xs font-black uppercase tracking-wider text-zinc-500 block">
+                Select Phone Model
+              </label>
+              <select
+                value={selectedModel}
+                onChange={(e) => setSelectedModel(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold"
+              >
+                {allModels.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setShowMagsafe(!showMagsafe)}
+                className={`px-3 py-2 rounded-[4px] text-xs font-black border ${
+                  showMagsafe
+                    ? "bg-yellow-400 text-black border-yellow-400"
+                    : "border-zinc-300 dark:border-zinc-700 text-zinc-500"
+                }`}
+              >
+                MagSafe Ring Overlay: {showMagsafe ? "ON" : "OFF"}
+              </button>
+            </div>
+          )}
+
+          {activeTool === "photo" && (
+            <div className="space-y-3">
+              <label className="text-xs font-black uppercase tracking-wider text-zinc-500 block">
+                Upload &amp; Adjust Photo
+              </label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-[4px] file:border-0 file:bg-yellow-400 file:text-black file:font-black cursor-pointer"
+              />
+              {/* Horizontal Finger-friendly Image Toolbar */}
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setImageFit("cover")}
+                  className={`px-3 py-1.5 rounded-[4px] text-xs font-black ${
+                    imageFit === "cover"
+                      ? "bg-yellow-400 text-black"
+                      : "bg-zinc-100 dark:bg-zinc-900 text-zinc-500"
+                  }`}
+                >
+                  Fill Cover
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageFit("contain")}
+                  className={`px-3 py-1.5 rounded-[4px] text-xs font-black ${
+                    imageFit === "contain"
+                      ? "bg-yellow-400 text-black"
+                      : "bg-zinc-100 dark:bg-zinc-900 text-zinc-500"
+                  }`}
+                >
+                  Fit Image
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageZoom((z) => Math.min(2.5, Number((z + 0.15).toFixed(2))))}
+                  className="px-3 py-1.5 rounded-[4px] text-xs font-black bg-zinc-100 dark:bg-zinc-900 inline-flex items-center gap-1"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" /> Zoom+
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
+                  className="px-3 py-1.5 rounded-[4px] text-xs font-black bg-zinc-100 dark:bg-zinc-900 inline-flex items-center gap-1"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" /> Zoom-
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImageRotation((r) => (r + 90) % 360)}
+                  className="px-3 py-1.5 rounded-[4px] text-xs font-black bg-black dark:bg-white text-yellow-400 dark:text-black inline-flex items-center gap-1"
+                >
+                  <RotateCw className="w-3.5 h-3.5" /> {imageRotation}°
+                </button>
+              </div>
+              <input
+                type="range"
+                min={0.5}
+                max={2.5}
+                step={0.05}
+                value={imageZoom}
+                onChange={(e) => setImageZoom(Number(e.target.value))}
+                className="w-full accent-yellow-400 touch-none"
+              />
+            </div>
+          )}
+
+          {activeTool === "text" && (
+            <div className="space-y-3">
+              <label className="text-xs font-black uppercase tracking-wider text-zinc-500 block">
+                Text &amp; Font Style
+              </label>
+              <input
+                type="text"
+                maxLength={20}
+                value={customText}
+                onChange={(e) => setCustomText(e.target.value)}
+                placeholder="Enter name or quote"
+                className="w-full px-3 py-2 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold"
+              />
+              <div className="flex flex-wrap items-center gap-2">
                 {(["sans", "mono", "serif"] as const).map((f) => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => setFontStyle(f)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-black capitalize ${
+                    className={`px-3 py-1.5 rounded-[4px] text-xs font-black capitalize ${
                       fontStyle === f
                         ? "bg-yellow-400 text-black"
                         : "bg-zinc-100 dark:bg-zinc-900 text-zinc-500"
@@ -221,66 +389,122 @@ export default function DesignYourCasePage() {
                     {f}
                   </button>
                 ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowMagsafe(!showMagsafe)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${
-                  showMagsafe
-                    ? "bg-black dark:bg-white text-yellow-400 dark:text-black"
-                    : "bg-zinc-100 dark:bg-zinc-900 text-zinc-500"
-                }`}
-              >
-                MagSafe Ring: {showMagsafe ? "ON" : "OFF"}
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-zinc-500 mb-1.5">
-                Case Background
-              </label>
-              <div className="flex gap-2">
-                {["#0a0a0a", "#facc15", "#ffffff", "#dc2626"].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCaseColor(c)}
-                    className={`w-8 h-8 rounded-full border-2 ${
-                      caseColor === c ? "border-yellow-500 scale-110" : "border-zinc-300"
-                    }`}
-                    style={{ backgroundColor: c }}
-                  />
-                ))}
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-zinc-500 mb-1.5">
-                Text Color
-              </label>
-              <div className="flex gap-2">
-                {["#facc15", "#ffffff", "#0a0a0a"].map((c) => (
+                {["#facc15", "#ffffff", "#0a0a0a", "#ef4444"].map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setTextColor(c)}
-                    className={`w-8 h-8 rounded-full border-2 ${
-                      textColor === c ? "border-yellow-500 scale-110" : "border-zinc-300"
+                    className={`w-7 h-7 rounded-[4px] border-2 ${
+                      textColor === c ? "border-yellow-500 scale-110" : "border-zinc-400"
                     }`}
                     style={{ backgroundColor: c }}
                   />
                 ))}
               </div>
+              <div>
+                <div className="flex justify-between text-[11px] font-bold text-zinc-500 mb-1">
+                  <span>Text Size</span>
+                  <span>{textSize}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={12}
+                  max={32}
+                  value={textSize}
+                  onChange={(e) => setTextSize(Number(e.target.value))}
+                  className="w-full accent-yellow-400 touch-none"
+                />
+              </div>
             </div>
+          )}
+
+          {activeTool === "color" && (
+            <div className="space-y-3">
+              <label className="text-xs font-black uppercase tracking-wider text-zinc-500 block">
+                Case Background Color
+              </label>
+              <div className="flex flex-wrap gap-2.5">
+                {[
+                  { hex: "#0a0a0a", label: "Matte Black" },
+                  { hex: "#facc15", label: "Electric Yellow" },
+                  { hex: "#ffffff", label: "Frost White" },
+                  { hex: "#dc2626", label: "Crimson" },
+                  { hex: "#2563eb", label: "Cobalt" },
+                ].map((c) => (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    onClick={() => setCaseColor(c.hex)}
+                    className={`px-3 py-2 rounded-[4px] text-xs font-bold border flex items-center gap-2 ${
+                      caseColor === c.hex
+                        ? "border-yellow-400 bg-yellow-400/15"
+                        : "border-zinc-200 dark:border-zinc-800"
+                    }`}
+                  >
+                    <span
+                      className="w-4 h-4 rounded-[4px] border border-zinc-400"
+                      style={{ backgroundColor: c.hex }}
+                    />
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTool === "stickers" && (
+            <div className="space-y-3">
+              <label className="text-xs font-black uppercase tracking-wider text-zinc-500 block">
+                Add Sticker Accent
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {STICKER_PRESETS.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setSelectedSticker(selectedSticker === st ? null : st)}
+                    className={`w-10 h-10 rounded-[4px] text-lg border flex items-center justify-center ${
+                      selectedSticker === st
+                        ? "border-yellow-400 bg-yellow-400/20"
+                        : "border-zinc-200 dark:border-zinc-800"
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Selected Configuration Summary */}
+          <div className="p-3 rounded-[4px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-600 dark:text-zinc-300 space-y-0.5">
+            <p>
+              <strong>Model:</strong> {selectedModel} · <strong>Ring:</strong>{" "}
+              {showMagsafe ? "MagSafe" : "None"}
+            </p>
+            <p>
+              <strong>Text:</strong> {customText || "None"} ({fontStyle}) ·{" "}
+              <strong>Sticker:</strong> {selectedSticker || "None"}
+            </p>
           </div>
 
+          {/* Clearly Visible Add to Cart Button */}
           <button
+            type="button"
             onClick={handleAddCustomCase}
-            className="w-full py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-black text-sm flex items-center justify-center gap-2 transition-colors"
+            className="w-full py-3.5 rounded-[4px] bg-yellow-400 hover:bg-yellow-300 text-black font-black text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
           >
-            <ShoppingBag className="w-4 h-4" />
-            Add Custom Case to Cart — ₹299
+            {addedFeedback ? (
+              <>
+                <Check className="w-4 h-4" />
+                Added Custom Case to Cart!
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-4 h-4" />
+                Add Custom Case to Cart — ₹299
+              </>
+            )}
           </button>
         </div>
       </div>

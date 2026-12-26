@@ -123,7 +123,7 @@ export default function RootLayout({
         />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <Header />
-          <main className="flex-1 w-full pt-32 md:pt-36 pb-2 overflow-x-clip">{children}</main>
+          <main className="flex-1 w-full pt-[108px] md:pt-[96px] pb-2 overflow-x-clip">{children}</main>
           <Footer />
           <Suspense fallback={null}>
             <BottomNav />

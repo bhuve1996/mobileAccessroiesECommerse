@@ -107,14 +107,14 @@ export default function CheckoutPage() {
       </h1>
 
       {!isLoggedIn && (
-        <div className="mb-6 p-4 rounded-2xl bg-yellow-400/20 border border-yellow-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="mb-6 p-4 rounded-[4px] bg-yellow-400/20 border border-yellow-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-black dark:text-yellow-300">
             <User className="w-4 h-4 shrink-0" />
             <span>Have an account? Login via Email / WhatsApp / SMS for faster checkout.</span>
           </div>
           <Link
             href="/login"
-            className="px-4 py-2 rounded-xl bg-black text-yellow-400 text-xs font-black shrink-0"
+            className="px-4 py-2 rounded-[4px] bg-black text-yellow-400 text-xs font-black shrink-0"
           >
             Login Now
           </Link>
@@ -124,7 +124,7 @@ export default function CheckoutPage() {
       <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           {/* Delivery Mode Tabs */}
-          <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5">
+          <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] p-5">
             <h2 className="text-base font-black text-black dark:text-white mb-4">
               1. Delivery Option
             </h2>
@@ -132,7 +132,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => setDeliveryMode("ship")}
-                className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-colors ${
+                className={`py-3 px-4 rounded-[4px] border text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-colors ${
                   deliveryMode === "ship"
                     ? "bg-yellow-400 text-black border-yellow-400"
                     : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400"
@@ -144,7 +144,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => setDeliveryMode("pickup")}
-                className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-colors ${
+                className={`py-3 px-4 rounded-[4px] border text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition-colors ${
                   deliveryMode === "pickup"
                     ? "bg-yellow-400 text-black border-yellow-400"
                     : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400"
@@ -162,14 +162,14 @@ export default function CheckoutPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Full Name *"
-                className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
+                className="px-3.5 py-2.5 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
               />
               <input
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="WhatsApp / Mobile *"
-                className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
+                className="px-3.5 py-2.5 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
               />
               <input
                 required
@@ -177,7 +177,7 @@ export default function CheckoutPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Gmail / Email *"
-                className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
+                className="px-3.5 py-2.5 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
               />
             </div>
 
@@ -188,14 +188,14 @@ export default function CheckoutPage() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House No, Street, Landmark *"
-                  className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
+                  className="sm:col-span-2 px-3.5 py-2.5 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
                 />
                 <input
                   required
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="PIN Code *"
-                  className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
+                  className="px-3.5 py-2.5 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-semibold"
                 />
               </div>
             ) : (
@@ -219,7 +219,7 @@ export default function CheckoutPage() {
                     <div
                       key={store.id}
                       onClick={() => setSelectedStore(store)}
-                      className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
+                      className={`p-3.5 rounded-[4px] border cursor-pointer transition-all ${
                         selectedStore.id === store.id
                           ? "border-yellow-400 bg-yellow-400/10"
                           : "border-zinc-200 dark:border-zinc-800"
@@ -262,7 +262,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* Payment: Prepaid Only */}
-          <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5">
+          <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] p-5">
             <h2 className="text-base font-black text-black dark:text-white mb-3">
               2. Payment Method (Prepaid Orders Only)
             </h2>
@@ -270,7 +270,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => setPaymentMethod("upi")}
-                className={`p-3.5 rounded-xl border text-left transition-all ${
+                className={`p-3.5 rounded-[4px] border text-left transition-all ${
                   paymentMethod === "upi"
                     ? "border-yellow-400 bg-yellow-400/15"
                     : "border-zinc-200 dark:border-zinc-800"
@@ -284,7 +284,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => setPaymentMethod("razorpay")}
-                className={`p-3.5 rounded-xl border text-left transition-all ${
+                className={`p-3.5 rounded-[4px] border text-left transition-all ${
                   paymentMethod === "razorpay"
                     ? "border-yellow-400 bg-yellow-400/15"
                     : "border-zinc-200 dark:border-zinc-800"
@@ -300,7 +300,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Checkout Summary */}
-        <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 h-fit space-y-4">
+        <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] p-5 h-fit space-y-4">
           <h2 className="text-base font-black text-black dark:text-white">
             Checkout Summary
           </h2>
@@ -324,7 +324,7 @@ export default function CheckoutPage() {
           <button
             type="submit"
             disabled={items.length === 0}
-            className="w-full py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-black text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+            className="w-full py-3.5 rounded-[4px] bg-yellow-400 hover:bg-yellow-300 text-black font-black text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
           >
             <CheckCircle2 className="w-4 h-4" />
             Pay ₹{finalTotal} &amp; Place Order

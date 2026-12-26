@@ -90,7 +90,7 @@ export function CartDrawer() {
               </p>
               <button
                 onClick={closeCart}
-                className="mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700"
+                className="mt-4 px-4 py-2 rounded-[4px] bg-yellow-400 text-black text-xs font-black hover:bg-yellow-300"
               >
                 Start Shopping
               </button>
@@ -99,9 +99,9 @@ export function CartDrawer() {
             items.map((item) => (
               <div
                 key={item.id}
-                className="flex gap-3 p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 relative group"
+                className="flex gap-3 p-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 relative group"
               >
-                <div className="w-20 h-20 rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0 relative">
+                <div className="w-16 h-16 rounded-[4px] overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0 relative">
                   {/* Fallback image */}
                   <img
                     src={item.image}
@@ -112,12 +112,17 @@ export function CartDrawer() {
 
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div>
-                    <h4 className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-1">
+                    <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 line-clamp-1">
                       {item.title}
                     </h4>
                     {item.selectedModel && (
                       <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                         Model: <span className="font-medium text-zinc-700 dark:text-zinc-300">{item.selectedModel}</span>
+                      </p>
+                    )}
+                    {item.customDetails && (
+                      <p className="text-[10px] text-yellow-600 dark:text-yellow-400 font-semibold mt-0.5 line-clamp-2">
+                        {item.customDetails}
                       </p>
                     )}
                     <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 mt-1">
@@ -168,11 +173,11 @@ export function CartDrawer() {
                 placeholder="Coupon code (INDIAFIRST)"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
-                className="flex-1 text-xs px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 uppercase placeholder:normal-case focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                className="flex-1 text-xs px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 uppercase placeholder:normal-case focus:outline-none focus:ring-2 focus:ring-yellow-400"
               />
               <button
                 type="submit"
-                className="px-3 py-2 text-xs font-bold rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 transition"
+                className="px-3 py-2 text-xs font-black rounded-[4px] bg-black dark:bg-yellow-400 text-yellow-400 dark:text-black hover:opacity-90 transition"
               >
                 Apply
               </button>
@@ -206,19 +211,28 @@ export function CartDrawer() {
               </div>
             </div>
 
-            {/* Checkout Action Button */}
-            <Link
-              href="/checkout"
-              onClick={closeCart}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 active:scale-98 transition"
-            >
-              <span>Proceed to Checkout</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            {/* Checkout Action Buttons */}
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/cart"
+                onClick={closeCart}
+                className="flex items-center justify-center py-2.5 rounded-[4px] border border-zinc-300 dark:border-zinc-700 text-xs font-black text-black dark:text-white hover:border-yellow-400 transition"
+              >
+                View Cart
+              </Link>
+              <Link
+                href="/checkout"
+                onClick={closeCart}
+                className="flex items-center justify-center gap-1.5 py-2.5 rounded-[4px] bg-yellow-400 hover:bg-yellow-300 text-black font-black text-xs transition"
+              >
+                <span>Checkout</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
 
             <div className="flex items-center justify-center gap-1 text-[11px] text-zinc-500 pt-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Safe & Secure UPI / Card / COD Checkout</span>
+              <span>100% Secure Prepaid UPI &amp; Razorpay Checkout</span>
             </div>
           </div>
         )}

@@ -44,11 +44,11 @@ export default function CartPage() {
       </h1>
 
       {items.length === 0 ? (
-        <div className="p-12 text-center bg-zinc-50 dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 space-y-4">
+        <div className="p-12 text-center bg-zinc-50 dark:bg-zinc-900 rounded-[4px] border border-zinc-200 dark:border-zinc-800 space-y-4">
           <p className="text-sm font-bold text-zinc-500">Your cart is empty.</p>
           <Link
             href="/shop"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-yellow-400 text-black font-black text-sm"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-[4px] bg-yellow-400 text-black font-black text-sm"
           >
             Continue Shopping <ArrowRight className="w-4 h-4" />
           </Link>
@@ -57,16 +57,16 @@ export default function CartPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Items */}
           <div className="lg:col-span-2 space-y-3">
-            <div className="p-3 rounded-xl bg-yellow-400/20 border border-yellow-400/40 text-xs font-bold text-black dark:text-yellow-300">
+            <div className="p-3 rounded-[4px] bg-yellow-400/20 border border-yellow-400/40 text-xs font-bold text-black dark:text-yellow-300">
               Bundle &amp; Save: Buy 2 pieces for 10% OFF · Buy 3+ pieces for 15% OFF!
             </div>
 
             {items.map((item) => (
               <div
                 key={`${item.id}-${item.selectedModel}`}
-                className="flex gap-4 p-4 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800"
+                className="flex gap-4 p-4 rounded-[4px] bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800"
               >
-                <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-zinc-100 shrink-0">
+                <div className="relative w-20 h-20 rounded-[4px] overflow-hidden bg-zinc-100 shrink-0">
                   <Image src={item.image} alt={item.title} fill className="object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -74,6 +74,11 @@ export default function CartPage() {
                     {item.title}
                   </h3>
                   <p className="text-xs text-zinc-500 mt-0.5">Model: {item.selectedModel}</p>
+                  {item.customDetails && (
+                    <p className="text-[11px] text-yellow-600 dark:text-yellow-400 font-semibold mt-0.5">
+                      {item.customDetails}
+                    </p>
+                  )}
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-sm font-black text-black dark:text-white">
                       ₹{item.price}
@@ -110,7 +115,7 @@ export default function CartPage() {
           </div>
 
           {/* Summary */}
-          <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 h-fit space-y-4">
+          <div className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] p-5 h-fit space-y-4">
             <h2 className="text-base font-black text-black dark:text-white">
               Order Summary
             </h2>
@@ -122,13 +127,13 @@ export default function CartPage() {
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
                   placeholder="Coupon (INDIAFIRST)"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold"
+                  className="w-full pl-8 pr-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold"
                 />
                 <Tag className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               </div>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-black dark:bg-yellow-400 text-white dark:text-black text-xs font-black"
+                className="px-4 py-2 rounded-[4px] bg-black dark:bg-yellow-400 text-white dark:text-black text-xs font-black"
               >
                 Apply
               </button>
@@ -166,7 +171,7 @@ export default function CartPage() {
 
             <Link
               href="/checkout"
-              className="w-full py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-black text-sm flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-3.5 rounded-[4px] bg-yellow-400 hover:bg-yellow-300 text-black font-black text-sm flex items-center justify-center gap-2 transition-colors"
             >
               Proceed to Checkout <ArrowRight className="w-4 h-4" />
             </Link>
