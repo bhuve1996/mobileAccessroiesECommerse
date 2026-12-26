@@ -53,6 +53,12 @@ export default function DesignYourCasePage() {
     origX: 0,
     origY: 0,
   });
+  const pinchRef = useRef<{
+    dist: number;
+    angle: number;
+    origZoom: number;
+    origRot: number;
+  } | null>(null);
 
   const [addedFeedback, setAddedFeedback] = useState(false);
 
@@ -94,6 +100,40 @@ export default function DesignYourCasePage() {
 
   const endDrag = () => {
     setDraggingTarget(null);
+  };
+
+  const handleTouchStartCanvas = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      setDraggingTarget(null);
+      const [t1, t2] = [e.touches[0], e.touches[1]];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const angle = (Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180) / Math.PI;
+      pinchRef.current = {
+        dist,
+        angle,
+        origZoom: imageZoom,
+        origRot: imageRotation,
+      };
+    }
+  };
+
+  const handleTouchMoveCanvas = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && pinchRef.current) {
+      const [t1, t2] = [e.touches[0], e.touches[1]];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const angle = (Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180) / Math.PI;
+      const scaleFactor = dist / (pinchRef.current.dist || 1);
+      const nextZoom = Math.max(0.5, Math.min(2.5, Number((pinchRef.current.origZoom * scaleFactor).toFixed(2))));
+      const angleDelta = angle - pinchRef.current.angle;
+      setImageZoom(nextZoom);
+      setImageRotation(Math.round(pinchRef.current.origRot + angleDelta));
+    }
+  };
+
+  const handleTouchEndCanvas = (e: React.TouchEvent) => {
+    if (e.touches.length < 2) {
+      pinchRef.current = null;
+    }
   };
 
   const handleReset = () => {
@@ -194,6 +234,9 @@ export default function DesignYourCasePage() {
             onPointerMove={onDrag}
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
+            onTouchStart={handleTouchStartCanvas}
+            onTouchMove={handleTouchMoveCanvas}
+            onTouchEnd={handleTouchEndCanvas}
           >
             {/* Camera Cutout */}
             <div className="pointer-events-none absolute top-3.5 left-3.5 w-14 h-14 rounded-xl bg-black/90 border border-zinc-700 z-30 flex items-center justify-center">
@@ -253,9 +296,9 @@ export default function DesignYourCasePage() {
             )}
           </div>
 
-          <p className="mt-2.5 text-[11px] font-bold text-zinc-500 flex items-center gap-1">
-            <Move className="w-3 h-3 text-yellow-500" />
-            Touch &amp; drag photo or text directly on case
+          <p className="mt-2.5 text-[11px] font-bold text-zinc-500 flex items-center gap-1 text-center">
+            <Move className="w-3 h-3 text-yellow-500 shrink-0" />
+            1-finger drag photo/text · 2-finger pinch to zoom &amp; rotate
           </p>
         </div>
 

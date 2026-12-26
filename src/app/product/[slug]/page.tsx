@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -40,6 +40,9 @@ function ProductDetailContent() {
     "/images/products/car-mount.jpg",
   ];
   const [activeImage, setActiveImage] = useState(galleryImages[0]);
+  const [imageScale, setImageScale] = useState(1);
+  const swipeStartX = useRef<number | null>(null);
+  const pdpPinchRef = useRef<{ dist: number; origScale: number } | null>(null);
   const [activeTab, setActiveTab] = useState<"description" | "additional" | "reviews">(
     "description"
   );
@@ -111,15 +114,59 @@ function ProductDetailContent() {
 
       {/* Main Compact Product Grid */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-8">
-        {/* Image Gallery */}
+        {/* Image Gallery (Swipe + Pinch-to-Zoom + Tap Zoom) */}
         <div className="md:col-span-5 space-y-2.5">
-          <div className="group relative aspect-square rounded-[4px] overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div
+            className="group relative aspect-square rounded-[4px] overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 touch-none select-none"
+            onTouchStart={(e) => {
+              if (e.touches.length === 2) {
+                const dist = Math.hypot(
+                  e.touches[1].clientX - e.touches[0].clientX,
+                  e.touches[1].clientY - e.touches[0].clientY
+                );
+                pdpPinchRef.current = { dist, origScale: imageScale };
+                swipeStartX.current = null;
+              } else if (e.touches.length === 1) {
+                swipeStartX.current = e.touches[0].clientX;
+              }
+            }}
+            onTouchMove={(e) => {
+              if (e.touches.length === 2 && pdpPinchRef.current) {
+                const dist = Math.hypot(
+                  e.touches[1].clientX - e.touches[0].clientX,
+                  e.touches[1].clientY - e.touches[0].clientY
+                );
+                const next = Math.max(
+                  1,
+                  Math.min(2.5, Number((pdpPinchRef.current.origScale * (dist / (pdpPinchRef.current.dist || 1))).toFixed(2)))
+                );
+                setImageScale(next);
+              }
+            }}
+            onTouchEnd={(e) => {
+              if (e.touches.length < 2) pdpPinchRef.current = null;
+              if (swipeStartX.current !== null && e.changedTouches.length === 1 && imageScale === 1) {
+                const dx = e.changedTouches[0].clientX - swipeStartX.current;
+                if (Math.abs(dx) > 40) {
+                  const currIdx = galleryImages.indexOf(activeImage);
+                  const nextIdx =
+                    dx < 0
+                      ? (currIdx + 1) % galleryImages.length
+                      : (currIdx - 1 + galleryImages.length) % galleryImages.length;
+                  setActiveImage(galleryImages[nextIdx]);
+                }
+              }
+              swipeStartX.current = null;
+            }}
+            onDoubleClick={() => setImageScale((s) => (s > 1 ? 1 : 1.75))}
+          >
             <Image
               src={activeImage}
               alt={product.title}
               fill
               sizes="(max-width: 768px) 100vw, 40vw"
-              className="object-cover group-hover:scale-125 transition-transform duration-500 cursor-zoom-in"
+              className="object-cover group-hover:scale-125 transition-transform duration-300 cursor-zoom-in"
+              style={imageScale > 1 ? { transform: `scale(${imageScale})` } : undefined}
               priority
             />
             {product.tag && (
@@ -127,13 +174,19 @@ function ProductDetailContent() {
                 {product.tag}
               </span>
             )}
+            <span className="md:hidden absolute bottom-2 right-2 px-2 py-0.5 rounded-[4px] bg-black/70 text-[9px] font-bold text-white">
+              {imageScale > 1 ? `${Math.round(imageScale * 100)}% (Double-tap reset)` : "Swipe or Pinch to Zoom"}
+            </span>
           </div>
           <div className="flex gap-2">
             {galleryImages.map((img, idx) => (
               <button
                 key={idx}
                 type="button"
-                onClick={() => setActiveImage(img)}
+                onClick={() => {
+                  setActiveImage(img);
+                  setImageScale(1);
+                }}
                 className={`relative w-14 h-14 rounded-[4px] overflow-hidden border-2 transition-all ${
                   activeImage === img
                     ? "border-yellow-400"

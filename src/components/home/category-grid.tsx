@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { CATEGORIES } from "@/data/mock-data";
@@ -36,8 +36,10 @@ const ICON_MAP: Record<string, typeof Shield> = {
 
 export function CategoryGrid() {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (paused) return;
     const el = scrollRef.current;
     if (!el) return;
     const timer = setInterval(() => {
@@ -48,7 +50,7 @@ export function CategoryGrid() {
       }
     }, 3200);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   return (
     <section id="categories-section" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
@@ -67,7 +69,11 @@ export function CategoryGrid() {
       {/* Horizontal auto-scrolling slider displaying 10+ categories cleanly on desktop & mobile */}
       <div
         ref={scrollRef}
-        className="flex gap-2 sm:gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-1"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setTimeout(() => setPaused(false), 2000)}
+        className="flex gap-2 sm:gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-none touch-pan-x pb-1"
       >
         {CATEGORIES.map((cat) => {
           const Icon = ICON_MAP[cat.iconName] || Shield;

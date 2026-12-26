@@ -9,9 +9,11 @@ import { Search, ChevronRight, Smartphone } from "lucide-react";
 export function DeviceSelector() {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [paused, setPaused] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (paused) return;
     const el = scrollRef.current;
     if (!el) return;
     const timer = setInterval(() => {
@@ -22,7 +24,7 @@ export function DeviceSelector() {
       }
     }, 3000);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +72,11 @@ export function DeviceSelector() {
         {/* Horizontal Auto-Scrolling Brand Cards (direct navigation to /brand/[slug]) */}
         <div
           ref={scrollRef}
-          className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-0.5"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setTimeout(() => setPaused(false), 2000)}
+          className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-none touch-pan-x pb-0.5"
         >
           {BRANDS.map((brand) => (
             <Link

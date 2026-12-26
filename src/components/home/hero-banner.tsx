@@ -9,7 +9,10 @@ import { HERO_SLIDES } from "@/data/mock-data";
 export function HeroBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [swipeDelta, setSwipeDelta] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const isHorizontalSwipe = useRef<boolean | null>(null);
 
   useEffect(() => {
     if (paused) return;
@@ -24,17 +27,47 @@ export function HeroBanner() {
     setActiveIndex(next);
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setPaused(true);
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    isHorizontalSwipe.current = null;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.touches[0].clientX - touchStartX.current;
+    const dy = e.touches[0].clientY - touchStartY.current;
+    if (isHorizontalSwipe.current === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      isHorizontalSwipe.current = Math.abs(dx) > Math.abs(dy);
+    }
+    if (isHorizontalSwipe.current) {
+      setSwipeDelta(dx);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (isHorizontalSwipe.current && Math.abs(swipeDelta) > 45) {
+      scrollToSlide(swipeDelta < 0 ? activeIndex + 1 : activeIndex - 1);
+    }
+    setSwipeDelta(0);
+    touchStartX.current = null;
+    touchStartY.current = null;
+    isHorizontalSwipe.current = null;
+    setTimeout(() => setPaused(false), 1500);
+  };
+
   return (
     <section
       className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 pb-3"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Promo Tiles Strip: Wireless Audio & Watch Accessories with Thumbnails + Icons */}
+      {/* Promo Tiles Strip: Wireless Audio & Watch Accessories */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2.5">
         <Link
           href="/shop?category=wireless-audio"
-          className="group flex items-center justify-between gap-3 px-3 py-2 rounded-[4px] bg-zinc-900 border border-zinc-800 hover:border-yellow-400 text-white transition-colors"
+          className="group flex items-center justify-between gap-3 px-3 py-2 rounded-[4px] bg-zinc-900 border border-zinc-800 hover:border-yellow-400 text-white transition-colors active:scale-[0.99]"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-[4px] bg-yellow-400 text-black flex items-center justify-center shrink-0">
@@ -54,7 +87,7 @@ export function HeroBanner() {
 
         <Link
           href="/shop?category=watch-accessories"
-          className="group flex items-center justify-between gap-3 px-3 py-2 rounded-[4px] bg-yellow-400 border border-yellow-400 hover:bg-yellow-300 text-black transition-colors"
+          className="group flex items-center justify-between gap-3 px-3 py-2 rounded-[4px] bg-yellow-400 border border-yellow-400 hover:bg-yellow-300 text-black transition-colors active:scale-[0.99]"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-[4px] bg-black text-yellow-400 flex items-center justify-center shrink-0">
@@ -73,17 +106,24 @@ export function HeroBanner() {
         </Link>
       </div>
 
-      {/* Horizontal 9-Slide Auto-Scrolling Hero Slider */}
-      <div className="relative overflow-hidden rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-black">
+      {/* Horizontal 9-Slide Touch-Swipeable Auto-Scrolling Hero Slider */}
+      <div
+        className="relative overflow-hidden rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-black touch-pan-y select-none"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
         <div
-          ref={trackRef}
-          className="flex transition-transform duration-500 ease-out"
-          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+          className={`flex ${swipeDelta === 0 ? "transition-transform duration-500 ease-out" : ""}`}
+          style={{
+            transform: `translateX(calc(-${activeIndex * 100}% + ${swipeDelta}px))`,
+          }}
         >
           {HERO_SLIDES.map((slide) => (
             <Link
               key={slide.id}
               href={slide.href}
+              draggable={false}
               className="relative w-full shrink-0 h-44 sm:h-60 md:h-72 flex items-end p-4 sm:p-8 group"
             >
               <Image
@@ -91,7 +131,7 @@ export function HeroBanner() {
                 alt={slide.title}
                 fill
                 sizes="(max-width: 768px) 100vw, 1280px"
-                className="object-cover opacity-55 group-hover:scale-105 transition-transform duration-700"
+                className="object-cover opacity-55 group-hover:scale-105 transition-transform duration-700 pointer-events-none"
                 priority={slide.id === "slide-1"}
               />
               <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-transparent" />
@@ -115,20 +155,26 @@ export function HeroBanner() {
           ))}
         </div>
 
-        {/* Left / Right Controls */}
+        {/* Left / Right Controls (Touch-friendly on mobile + desktop) */}
         <button
           type="button"
-          onClick={() => scrollToSlide(activeIndex - 1)}
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSlide(activeIndex - 1);
+          }}
           aria-label="Previous slide"
-          className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[4px] bg-black/70 hover:bg-yellow-400 text-white hover:text-black items-center justify-center transition-colors z-20"
+          className="flex absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[4px] bg-black/70 hover:bg-yellow-400 text-white hover:text-black items-center justify-center transition-colors z-20"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
         <button
           type="button"
-          onClick={() => scrollToSlide(activeIndex + 1)}
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSlide(activeIndex + 1);
+          }}
           aria-label="Next slide"
-          className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[4px] bg-black/70 hover:bg-yellow-400 text-white hover:text-black items-center justify-center transition-colors z-20"
+          className="flex absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[4px] bg-black/70 hover:bg-yellow-400 text-white hover:text-black items-center justify-center transition-colors z-20"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -141,8 +187,8 @@ export function HeroBanner() {
               type="button"
               aria-label={`Go to slide ${idx + 1}`}
               onClick={() => setActiveIndex(idx)}
-              className={`h-1.5 rounded-[4px] transition-all ${
-                idx === activeIndex ? "w-5 bg-yellow-400" : "w-1.5 bg-white/40 hover:bg-white/70"
+              className={`h-2 rounded-[4px] transition-all ${
+                idx === activeIndex ? "w-5 bg-yellow-400" : "w-2 bg-white/40 hover:bg-white/70"
               }`}
             />
           ))}

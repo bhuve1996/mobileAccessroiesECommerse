@@ -73,6 +73,8 @@ export function ProductSlider({
       className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setTimeout(() => setPaused(false), 2000)}
     >
       {/* Compact Header */}
       <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
@@ -129,7 +131,7 @@ export function ProductSlider({
       {/* Horizontal Auto-Scrolling Product Track */}
       <div
         ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none pb-1"
+        className="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none touch-pan-x pb-1"
       >
         {products.map((product) => (
           <div
