@@ -2,12 +2,10 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   Heart,
   Share2,
-  MessageCircle,
   ShoppingBag,
   Zap,
   CheckCircle2,
@@ -15,60 +13,84 @@ import {
   Star,
   BadgeCheck,
 } from "lucide-react";
-import { PRODUCTS, CUSTOMER_REVIEWS, Product } from "@/data/mock-data";
+import { WhatsAppIcon } from "@/components/common/social-icons";
+import { CUSTOMER_REVIEWS, Product } from "@/data/mock-data";
 import { useCartStore } from "@/lib/cart-store";
-import { ProductCard } from "@/components/product/product-card";
+import { useStorefrontProducts } from "@/lib/storefront-config";
+import {
+  readCachedLocalStorage,
+  useSyncedLocalStorage,
+  writeLocalStorageJson,
+} from "@/lib/use-client-storage";
+import { useWishlist } from "@/lib/wishlist-store";
+import { ProductSlider } from "@/components/home/product-slider";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
+
+const RECENT_KEY = "vmobilecity_recent";
+const RECENT_EVENT = "vmobilecity-recent-updated";
+const EMPTY_RECENT: string[] = [];
+
+const BORDER_COLOR_OPTIONS = [
+  { name: "Black", hex: "#18181b", isClear: false },
+  { name: "Yellow", hex: "#facc15", isClear: false },
+  { name: "Clear", hex: "transparent", isClear: true },
+] as const;
+
+type BorderColorName = (typeof BORDER_COLOR_OPTIONS)[number]["name"];
 
 function ProductDetailContent() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug || "";
+  const products = useStorefrontProducts();
+  const product: Product = products.find((p) => p.id === slug) || products[0];
+
+  return <ProductDetailBody key={product.id} product={product} products={products} />;
+}
+
+function ProductDetailBody({
+  product,
+  products,
+}: {
+  product: Product;
+  products: Product[];
+}) {
   const router = useRouter();
   const addItem = useCartStore((s) => s.addItem);
   const openCart = useCartStore((s) => s.openCart);
-
-  const product: Product =
-    PRODUCTS.find((p) => p.id === slug) || PRODUCTS[0];
+  const { isSaved, toggleWishlist } = useWishlist();
+  const wishlisted = isSaved(product.id);
 
   const [selectedModel, setSelectedModel] = useState(
-    product.compatibleModels[0] || "iPhone 17 Pro"
+    () => product.compatibleModels[0] || "Universal"
   );
-  const [borderColor, setBorderColor] = useState<"Black" | "Yellow" | "Clear">("Black");
+  const [borderColor, setBorderColor] = useState<BorderColorName>("Black");
+  const [hoveredColor, setHoveredColor] = useState<BorderColorName | null>(null);
   const galleryImages = [
     product.image,
     "/images/products/custom-cases.jpg",
     "/images/products/car-mount.jpg",
   ];
-  const [activeImage, setActiveImage] = useState(galleryImages[0]);
+  const [activeImage, setActiveImage] = useState(product.image);
   const [imageScale, setImageScale] = useState(1);
   const swipeStartX = useRef<number | null>(null);
   const pdpPinchRef = useRef<{ dist: number; origScale: number } | null>(null);
   const [activeTab, setActiveTab] = useState<"description" | "additional" | "reviews">(
     "description"
   );
-  const [wishlisted, setWishlisted] = useState(false);
-  const [recentlyViewed, setRecentlyViewed] = useState<Product[]>([]);
+
+  const recentIds = useSyncedLocalStorage<string[]>(RECENT_KEY, RECENT_EVENT, EMPTY_RECENT);
 
   useEffect(() => {
-    try {
-      const stored: string[] = JSON.parse(
-        localStorage.getItem("sastacover_recent") || "[]"
-      );
-      const updated = [product.id, ...stored.filter((id) => id !== product.id)].slice(
-        0,
-        5
-      );
-      localStorage.setItem("sastacover_recent", JSON.stringify(updated));
-      setRecentlyViewed(
-        updated
-          .filter((id) => id !== product.id)
-          .map((id) => PRODUCTS.find((p) => p.id === id))
-          .filter(Boolean) as Product[]
-      );
-    } catch {
-      // ignore storage errors
-    }
+    const stored = readCachedLocalStorage<string[]>(RECENT_KEY, EMPTY_RECENT);
+    if (stored[0] === product.id) return;
+    const updated = [product.id, ...stored.filter((id) => id !== product.id)].slice(0, 5);
+    writeLocalStorageJson(RECENT_KEY, RECENT_EVENT, updated);
   }, [product.id]);
+
+  const recentlyViewed = recentIds
+    .filter((id) => id !== product.id)
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
 
   const handleAddToCart = () => {
     addItem({
@@ -106,10 +128,19 @@ function ProductDetailContent() {
     }
   };
 
-  const relatedProducts = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedProducts = products
+    .filter((p) => p.id !== product.id)
+    .sort((a, b) => {
+      const aMatch =
+        (a.category === product.category ? 2 : 0) + (a.brand === product.brand ? 1 : 0);
+      const bMatch =
+        (b.category === product.category ? 2 : 0) + (b.brand === product.brand ? 1 : 0);
+      return bMatch - aMatch;
+    })
+    .slice(0, 10);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 pb-24 md:pb-8">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3 pb-24 md:pb-8">
       <Breadcrumbs items={[{ label: "Shop", href: "/shop" }, { label: product.title }]} />
 
       {/* Main Compact Product Grid */}
@@ -117,7 +148,9 @@ function ProductDetailContent() {
         {/* Image Gallery (Swipe + Pinch-to-Zoom + Tap Zoom) */}
         <div className="md:col-span-5 space-y-2.5">
           <div
-            className="group relative aspect-square rounded-[4px] overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 touch-none select-none"
+            className={`group relative aspect-square rounded-[4px] overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 select-none ${
+              imageScale > 1 ? "touch-none" : "touch-pan-y"
+            }`}
             onTouchStart={(e) => {
               if (e.touches.length === 2) {
                 const dist = Math.hypot(
@@ -164,6 +197,7 @@ function ProductDetailContent() {
               src={activeImage}
               alt={product.title}
               fill
+              unoptimized={activeImage.startsWith("http")}
               sizes="(max-width: 768px) 100vw, 40vw"
               className="object-cover group-hover:scale-125 transition-transform duration-300 cursor-zoom-in"
               style={imageScale > 1 ? { transform: `scale(${imageScale})` } : undefined}
@@ -193,7 +227,13 @@ function ProductDetailContent() {
                     : "border-zinc-200 dark:border-zinc-800 opacity-70 hover:opacity-100"
                 }`}
               >
-                <Image src={img} alt={`View ${idx + 1}`} fill className="object-cover" />
+                <Image
+                  src={img}
+                  alt={`View ${idx + 1}`}
+                  fill
+                  unoptimized={img.startsWith("http")}
+                  className="object-cover"
+                />
               </button>
             ))}
           </div>
@@ -234,10 +274,11 @@ function ProductDetailContent() {
           {/* Model + Border Color in compact 2-col row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold text-zinc-500">
+              <label htmlFor="pdp-model-select" className="block text-[11px] font-bold text-zinc-500">
                 Select Phone Model
               </label>
               <select
+                id="pdp-model-select"
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value)}
                 className="w-full px-3 py-2 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-bold text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"
@@ -250,25 +291,55 @@ function ProductDetailContent() {
               </select>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <span className="block text-[11px] font-bold text-zinc-500">
-                Border Color: <strong className="text-black dark:text-yellow-400">{borderColor}</strong>
+                Border Color:{" "}
+                <strong className="text-black dark:text-yellow-400">
+                  {hoveredColor || borderColor}
+                </strong>
               </span>
-              <div className="flex items-center gap-1.5">
-                {(["Black", "Yellow", "Clear"] as const).map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => setBorderColor(color)}
-                    className={`flex-1 py-2 rounded-[4px] text-xs font-black border transition-colors ${
-                      borderColor === color
-                        ? "border-yellow-400 bg-yellow-400 text-black"
-                        : "border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300"
-                    }`}
-                  >
-                    {color}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                {BORDER_COLOR_OPTIONS.map((swatch) => {
+                  const selected = borderColor === swatch.name;
+                  return (
+                    <button
+                      key={swatch.name}
+                      type="button"
+                      onClick={() => setBorderColor(swatch.name)}
+                      onMouseEnter={() => setHoveredColor(swatch.name)}
+                      onMouseLeave={() => setHoveredColor(null)}
+                      title={swatch.name}
+                      aria-label={`Select ${swatch.name} border color`}
+                      aria-pressed={selected}
+                      style={
+                        swatch.isClear
+                          ? {
+                              backgroundImage:
+                                "repeating-conic-gradient(#d4d4d8 0% 25%, #ffffff 0% 50%)",
+                              backgroundSize: "8px 8px",
+                            }
+                          : { backgroundColor: swatch.hex }
+                      }
+                      className={`relative w-7 h-7 rounded-full border transition-all cursor-pointer flex items-center justify-center ${
+                        swatch.name === "Black"
+                          ? "border-zinc-500"
+                          : "border-zinc-300 dark:border-zinc-600"
+                      } ${
+                        selected
+                          ? "ring-2 ring-yellow-400 ring-offset-2 ring-offset-white dark:ring-offset-[#0a0a0a] scale-105"
+                          : "hover:scale-110 opacity-90 hover:opacity-100"
+                      }`}
+                    >
+                      {selected && (
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            swatch.name === "Black" ? "bg-yellow-400" : "bg-black"
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -291,48 +362,56 @@ function ProductDetailContent() {
             </button>
           </div>
 
-          {/* Redesigned WhatsApp Chat CTA + Wishlist + Share */}
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Compact Single-Row WhatsApp Chat CTA + Wishlist + Share */}
+          <div className="flex items-center gap-2 sm:grid sm:grid-cols-2 sm:gap-2.5">
             <a
-              href={`https://wa.me/919876543210?text=${encodeURIComponent(
-                `Hi SastaCover, I want to enquire about ${product.title} for ${selectedModel} (${borderColor} border)`
+              href={`https://wa.me/918586037909?text=${encodeURIComponent(
+                `Hi VMobile City, I want to enquire about ${product.title} for ${selectedModel} (${borderColor} border)`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-between gap-2 transition-colors shadow-xs"
+              className="flex-1 sm:flex-none min-w-0 h-10 px-3 rounded-[4px] bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 transition-colors shadow-xs whitespace-nowrap"
             >
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
-                </span>
-                <MessageCircle className="w-4 h-4 shrink-0" />
-                <span className="text-xs font-black">Ask on WhatsApp · Instant Reply</span>
-              </div>
-              <span className="text-[10px] font-bold bg-black/25 px-2 py-0.5 rounded-[4px]">
-                Chat
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+              </span>
+              <WhatsAppIcon className="w-4 h-4 shrink-0" />
+              <span className="text-xs font-black tracking-tight truncate">
+                Ask on WhatsApp
+                <span className="hidden lg:inline font-bold text-emerald-100"> · Instant Reply</span>
               </span>
             </a>
 
-            <button
-              onClick={() => setWishlisted(!wishlisted)}
-              className="py-2.5 px-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-xs font-bold flex items-center gap-1"
-            >
-              <Heart className={`w-3.5 h-3.5 ${wishlisted ? "fill-red-500 text-red-500" : ""}`} />
-              Save
-            </button>
-            <button
-              onClick={handleShare}
-              className="py-2.5 px-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-xs font-bold flex items-center gap-1"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              Share
-            </button>
+            <div className="flex items-center gap-2 sm:grid sm:grid-cols-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => toggleWishlist(product.id)}
+                aria-label="Save to wishlist"
+                className={`h-10 w-10 sm:w-auto sm:px-2.5 rounded-[4px] border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                  wishlisted
+                    ? "border-red-500/50 bg-red-500/10 text-red-500"
+                    : "border-zinc-200 dark:border-zinc-800 hover:border-yellow-400"
+                }`}
+              >
+                <Heart className={`w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 ${wishlisted ? "fill-red-500 text-red-500" : ""}`} />
+                <span className="hidden sm:inline">Save</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleShare}
+                aria-label="Share product"
+                className="h-10 w-10 sm:w-auto sm:px-2.5 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Share2 className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Share</span>
+              </button>
+            </div>
           </div>
 
           {/* Compact Product Tabs */}
           <div className="border border-zinc-200 dark:border-zinc-800 rounded-[4px] overflow-hidden bg-white dark:bg-zinc-950">
-            <div className="flex border-b border-zinc-200 dark:border-zinc-800">
+            <div role="tablist" aria-label="Product details tabs" className="flex border-b border-zinc-200 dark:border-zinc-800">
               {(
                 [
                   { id: "description", label: "Description" },
@@ -342,6 +421,9 @@ function ProductDetailContent() {
               ).map((tab) => (
                 <button
                   key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-2.5 text-xs font-black border-b-2 transition-colors ${
                     activeTab === tab.id
@@ -354,7 +436,7 @@ function ProductDetailContent() {
               ))}
             </div>
 
-            <div className="p-3.5 text-xs text-zinc-700 dark:text-zinc-300 space-y-2">
+            <div key={activeTab} className="p-3.5 text-xs text-zinc-700 dark:text-zinc-300 space-y-2 animate-fade-up">
               {activeTab === "description" && (
                 <ul className="list-disc pl-4 space-y-1">
                   {product.features.map((f) => (
@@ -376,11 +458,46 @@ function ProductDetailContent() {
                 </div>
               )}
               {activeTab === "reviews" && (
-                <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                  <span className="font-bold">
-                    {product.rating} / 5 based on {product.reviewsCount} verified purchases.
-                  </span>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-100 dark:border-zinc-800">
+                    <div className="flex items-center gap-2">
+                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      <span className="font-black text-black dark:text-white">
+                        {product.rating} / 5
+                      </span>
+                      <span className="text-[11px] text-zinc-500">
+                        ({product.reviewsCount} verified purchases)
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                      <BadgeCheck className="w-3.5 h-3.5" />
+                      Verified Customer Reviews
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {CUSTOMER_REVIEWS.slice(0, 4).map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="p-2.5 rounded-[4px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-0.5">
+                            {Array.from({ length: rev.rating }).map((_, idx) => (
+                              <Star key={idx} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                            ))}
+                          </div>
+                          <BadgeCheck className="w-3.5 h-3.5 text-emerald-500" />
+                        </div>
+                        <p className="text-[11px] text-zinc-700 dark:text-zinc-300 leading-snug">
+                          &ldquo;{rev.text}&rdquo;
+                        </p>
+                        <p className="text-[10px] font-bold text-zinc-500">
+                          {rev.name} · {rev.city}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -388,63 +505,24 @@ function ProductDetailContent() {
         </div>
       </div>
 
-      {/* Compact Reviews Strip */}
-      <section className="mt-6">
-        <div className="flex items-center justify-between mb-2.5">
-          <h2 className="text-sm sm:text-base font-black text-black dark:text-white">
-            Verified Customer Reviews
-          </h2>
-          <span className="text-xs font-bold text-yellow-500">★ {product.rating} / 5</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {CUSTOMER_REVIEWS.slice(0, 3).map((rev) => (
-            <div
-              key={rev.id}
-              className="p-3 rounded-[4px] bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-1.5"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-0.5">
-                  {Array.from({ length: rev.rating }).map((_, idx) => (
-                    <Star key={idx} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <BadgeCheck className="w-3.5 h-3.5 text-emerald-500" />
-              </div>
-              <p className="text-[11px] text-zinc-700 dark:text-zinc-300 line-clamp-2">
-                &ldquo;{rev.text}&rdquo;
-              </p>
-              <p className="text-[10px] font-bold text-zinc-500">
-                {rev.name} · {rev.city}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Related Products */}
-      <section className="mt-6">
-        <h2 className="text-sm sm:text-base font-black text-black dark:text-white mb-2.5">
-          You May Also Like
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
-          {relatedProducts.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
+      <ProductSlider
+        title="You May Also Like"
+        iconName="sparkles"
+        products={relatedProducts}
+        viewAllHref="/shop"
+        embedded
+      />
 
       {/* Recently Viewed Products */}
       {recentlyViewed.length > 0 && (
-        <section className="mt-6">
-          <h2 className="text-sm sm:text-base font-black text-black dark:text-white mb-2.5">
-            Recently Viewed
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
-            {recentlyViewed.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
+        <ProductSlider
+          title="Recently Viewed"
+          iconName="tag"
+          products={recentlyViewed}
+          viewAllHref=""
+          embedded
+        />
       )}
 
       {/* Sticky Mobile Bottom Bar */}
@@ -456,7 +534,7 @@ function ProductDetailContent() {
           <p className="text-[10px] text-zinc-400 line-through">₹{product.mrp}</p>
         </div>
         <button
-          onClick={() => setWishlisted(!wishlisted)}
+          onClick={() => toggleWishlist(product.id)}
           aria-label="Wishlist"
           className="w-9 h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0"
         >

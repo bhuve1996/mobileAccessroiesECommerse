@@ -20,7 +20,7 @@ export default function LoginPage() {
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
     if (otp.trim().length < 4) return;
-    localStorage.setItem("sastacover_user", identifier);
+    localStorage.setItem("vmobilecity_user", identifier);
     router.push("/checkout");
   };
 
@@ -36,9 +36,11 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div role="tablist" aria-label="Login method" className="grid grid-cols-3 gap-2">
           <button
             type="button"
+            role="tab"
+            aria-selected={method === "email"}
             onClick={() => setMethod("email")}
             className={`py-2 rounded-[4px] text-xs font-black flex items-center justify-center gap-1 border ${
               method === "email"
@@ -46,10 +48,12 @@ export default function LoginPage() {
                 : "border-zinc-200 dark:border-zinc-800 text-zinc-500"
             }`}
           >
-            <Mail className="w-3.5 h-3.5" /> Email
+            <Mail className="w-3.5 h-3.5" aria-hidden="true" /> Email
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={method === "whatsapp"}
             onClick={() => setMethod("whatsapp")}
             className={`py-2 rounded-[4px] text-xs font-black flex items-center justify-center gap-1 border ${
               method === "whatsapp"
@@ -57,10 +61,12 @@ export default function LoginPage() {
                 : "border-zinc-200 dark:border-zinc-800 text-zinc-500"
             }`}
           >
-            <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+            <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" /> WhatsApp
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={method === "sms"}
             onClick={() => setMethod("sms")}
             className={`py-2 rounded-[4px] text-xs font-black flex items-center justify-center gap-1 border ${
               method === "sms"
@@ -68,7 +74,7 @@ export default function LoginPage() {
                 : "border-zinc-200 dark:border-zinc-800 text-zinc-500"
             }`}
           >
-            <Smartphone className="w-3.5 h-3.5" /> SMS
+            <Smartphone className="w-3.5 h-3.5" aria-hidden="true" /> SMS
           </button>
         </div>
 
@@ -76,6 +82,7 @@ export default function LoginPage() {
           <form onSubmit={handleSendOtp} className="space-y-3">
             <input
               required
+              aria-label={method === "email" ? "Email address" : "10-digit mobile number"}
               type={method === "email" ? "email" : "tel"}
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
@@ -98,6 +105,7 @@ export default function LoginPage() {
             </p>
             <input
               required
+              aria-label="4-digit OTP code"
               value={otp}
               onChange={(e) => setOtp(e.target.value)}
               placeholder="Enter 4-digit OTP"

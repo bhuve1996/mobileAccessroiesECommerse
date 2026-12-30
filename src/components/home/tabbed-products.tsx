@@ -21,7 +21,7 @@ export function TabbedProducts() {
       : [...PRODUCTS].sort((a, b) => b.discountPercent - a.discountPercent).slice(0, 5);
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-12 py-6">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 space-y-12 py-6">
       {/* Section 1: Latest & Trending */}
       <section>
         <div className="flex items-end justify-between gap-4 mb-5 flex-wrap">

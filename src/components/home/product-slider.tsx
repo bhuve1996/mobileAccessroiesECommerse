@@ -8,12 +8,12 @@ import { ProductCard } from "@/components/product/product-card";
 
 interface ProductSliderProps {
   title: string;
-  subtitle?: string;
   badge?: string;
   iconName?: "sparkles" | "flame" | "tag" | "zap";
   products: Product[];
   viewAllHref?: string;
   showCountdown?: boolean;
+  embedded?: boolean;
 }
 
 const SLIDER_ICONS = {
@@ -25,12 +25,12 @@ const SLIDER_ICONS = {
 
 export function ProductSlider({
   title,
-  subtitle,
   badge,
   iconName = "sparkles",
   products,
   viewAllHref = "/shop",
   showCountdown = false,
+  embedded = false,
 }: ProductSliderProps) {
   const Icon = SLIDER_ICONS[iconName];
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -60,7 +60,7 @@ export function ProductSlider({
       } else {
         el.scrollBy({ left: 260, behavior: "smooth" });
       }
-    }, 3600);
+    }, 7200);
     return () => clearInterval(timer);
   }, [paused]);
 
@@ -70,7 +70,7 @@ export function ProductSlider({
 
   return (
     <section
-      className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4"
+      className={embedded ? "mt-6" : "max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4"}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={() => setPaused(true)}
@@ -89,9 +89,6 @@ export function ProductSlider({
             <span className="px-2 py-0.5 rounded-[4px] bg-yellow-400 text-black text-[10px] font-black uppercase">
               {badge}
             </span>
-          )}
-          {subtitle && (
-            <span className="hidden md:inline text-xs text-zinc-500">· {subtitle}</span>
           )}
           {showCountdown && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-red-600 text-white text-[10px] font-mono font-black">
@@ -119,28 +116,50 @@ export function ProductSlider({
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
-          <Link
-            href={viewAllHref}
-            className="px-2.5 py-1 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-[11px] font-black text-black dark:text-yellow-400 transition-colors"
-          >
-            View All →
-          </Link>
+          {viewAllHref && (
+            <Link
+              href={viewAllHref}
+              className="px-2.5 py-1 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-[11px] font-black text-black dark:text-yellow-400 transition-colors"
+            >
+              View All →
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* Horizontal Auto-Scrolling Product Track */}
-      <div
-        ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none touch-pan-x pb-1"
-      >
-        {products.map((product) => (
-          <div
-            key={product.id}
-            className="shrink-0 w-[48%] sm:w-[31%] md:w-[24%] lg:w-[19.2%] snap-start"
-          >
-            <ProductCard product={product} />
-          </div>
-        ))}
+      {/* Horizontal Auto-Scrolling Product Track with Desktop Side Overlay Arrows */}
+      <div className="relative group/slider">
+        <button
+          type="button"
+          onClick={() => scrollBy(-280)}
+          aria-label="Scroll products left"
+          className="hidden md:flex absolute -left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[4px] bg-black/80 hover:bg-yellow-400 text-white hover:text-black border border-zinc-700 items-center justify-center z-20 shadow-lg opacity-85 hover:opacity-100 transition-all"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div
+          ref={scrollRef}
+          className="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-mandatory scrollbar-none touch-auto pb-1"
+        >
+          {products.map((product) => (
+            <div
+              key={product.id}
+              className="shrink-0 w-[48%] sm:w-[31%] md:w-[24%] lg:w-[19.2%] snap-start"
+            >
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => scrollBy(280)}
+          aria-label="Scroll products right"
+          className="hidden md:flex absolute -right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-[4px] bg-black/80 hover:bg-yellow-400 text-white hover:text-black border border-zinc-700 items-center justify-center z-20 shadow-lg opacity-85 hover:opacity-100 transition-all"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
     </section>
   );

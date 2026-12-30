@@ -4,35 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { CATEGORIES } from "@/data/mock-data";
-import {
-  Shield,
-  Disc,
-  Sparkles,
-  Maximize2,
-  EyeOff,
-  Camera,
-  Zap,
-  Cable,
-  Headphones,
-  Watch,
-  Compass,
-  Palette,
-} from "lucide-react";
-
-const ICON_MAP: Record<string, typeof Shield> = {
-  Shield,
-  Disc,
-  Sparkles,
-  Maximize2,
-  EyeOff,
-  Camera,
-  Zap,
-  Cable,
-  Headphones,
-  Watch,
-  Compass,
-  Palette,
-};
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function CategoryGrid() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -48,64 +20,74 @@ export function CategoryGrid() {
       } else {
         el.scrollBy({ left: 220, behavior: "smooth" });
       }
-    }, 3200);
+    }, 6500);
     return () => clearInterval(timer);
   }, [paused]);
 
   return (
-    <section id="categories-section" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
-      <div className="flex items-center justify-between mb-2.5">
+    <section id="categories-section" className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-4">
+      <div className="flex items-center justify-between mb-3.5">
         <h2 className="text-base sm:text-lg font-black text-black dark:text-white">
           Shop by Category
         </h2>
-        <Link
-          href="/shop"
-          className="text-xs font-black text-yellow-600 dark:text-yellow-400 hover:underline"
-        >
-          View All →
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => scrollRef.current?.scrollBy({ left: -240, behavior: "smooth" })}
+            aria-label="Scroll categories left"
+            className="hidden sm:flex w-7 h-7 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-yellow-400 hover:bg-yellow-400 hover:text-black items-center justify-center transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollRef.current?.scrollBy({ left: 240, behavior: "smooth" })}
+            aria-label="Scroll categories right"
+            className="hidden sm:flex w-7 h-7 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-yellow-400 hover:bg-yellow-400 hover:text-black items-center justify-center transition-colors"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+          <Link
+            href="/shop"
+            className="px-2.5 py-1 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-[11px] font-black text-black dark:text-yellow-400 transition-colors"
+          >
+            View All →
+          </Link>
+        </div>
       </div>
 
-      {/* Horizontal auto-scrolling slider displaying 10+ categories cleanly on desktop & mobile */}
+      {/* Borderless Floating Circular Category Bubbles with White Frame + Warm Yellow Ambient Shadow */}
       <div
         ref={scrollRef}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onTouchStart={() => setPaused(true)}
         onTouchEnd={() => setTimeout(() => setPaused(false), 2000)}
-        className="flex gap-2 sm:gap-2.5 overflow-x-auto snap-x snap-mandatory scrollbar-none touch-pan-x pb-1"
+        className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-none touch-auto py-2 px-1"
       >
-        {CATEGORIES.map((cat) => {
-          const Icon = ICON_MAP[cat.iconName] || Shield;
-          return (
-            <Link
-              key={cat.id}
-              href={cat.slug === "custom-covers" ? "/design-your-case" : `/shop?category=${cat.slug}`}
-              className="group shrink-0 w-[96px] sm:w-[112px] lg:w-[116px] snap-start bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 rounded-[4px] p-2 flex flex-col items-center text-center gap-1.5 transition-colors"
-            >
-              <div className="relative w-12 h-12 sm:w-14 sm:h-14">
-                <div className="relative w-full h-full rounded-full overflow-hidden bg-white dark:bg-zinc-900 ring-1 ring-zinc-200 dark:ring-zinc-800 group-hover:ring-yellow-400">
-                  <Image
-                    src={cat.image}
-                    alt={cat.name}
-                    fill
-                    sizes="64px"
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-                <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-[4px] bg-yellow-400 text-black flex items-center justify-center shadow-xs border border-black/10">
-                  <Icon className="w-3 h-3" />
-                </span>
+        {CATEGORIES.map((cat) => (
+          <Link
+            key={cat.id}
+            href={cat.slug === "custom-covers" ? "/design-your-case" : `/shop?category=${cat.slug}`}
+            className="group shrink-0 w-[82px] sm:w-[96px] lg:w-[104px] snap-start flex flex-col items-center text-center gap-2.5"
+          >
+            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-white ring-2 ring-white/90 group-hover:ring-yellow-400 shadow-[0_6px_22px_rgba(250,204,21,0.32)] group-hover:shadow-[0_8px_28px_rgba(250,204,21,0.58)] group-hover:-translate-y-1 transition-all duration-300">
+              <div className="relative w-full h-full rounded-full overflow-hidden bg-white">
+                <Image
+                  src={cat.image}
+                  alt={cat.name}
+                  fill
+                  sizes="88px"
+                  className="object-cover group-hover:scale-110 transition-transform duration-300"
+                />
               </div>
-              <div className="w-full">
-                <h3 className="text-[11px] font-black text-black dark:text-white leading-tight truncate group-hover:text-yellow-500">
-                  {cat.name}
-                </h3>
-                <p className="text-[9px] text-zinc-500 truncate">{cat.count}</p>
-              </div>
-            </Link>
-          );
-        })}
+            </div>
+
+            <h3 className="text-[11px] sm:text-xs font-black text-zinc-900 dark:text-zinc-100 leading-tight line-clamp-2 group-hover:text-yellow-500 dark:group-hover:text-yellow-400 transition-colors">
+              {cat.name}
+            </h3>
+          </Link>
+        ))}
       </div>
     </section>
   );

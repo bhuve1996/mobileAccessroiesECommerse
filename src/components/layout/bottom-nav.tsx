@@ -4,17 +4,14 @@ import Link from "next/link";
 import { Home, Grid, Palette, Package, ShoppingBag } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCartStore } from "@/lib/cart-store";
-import { useEffect, useState } from "react";
+import { useIsClient } from "@/lib/use-client-storage";
 
 export function BottomNav() {
   const pathname = usePathname();
+  const isClient = useIsClient();
   const totalItems = useCartStore((s) => s.totalItems);
   const openCart = useCartStore((s) => s.openCart);
-  const [itemsCount, setItemsCount] = useState(0);
-
-  useEffect(() => {
-    setItemsCount(totalItems());
-  }, [totalItems]);
+  const itemsCount = isClient ? totalItems() : 0;
 
   const navItems = [
     { label: "Home", href: "/", icon: Home },
@@ -24,7 +21,7 @@ export function BottomNav() {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur border-t border-zinc-200 dark:border-zinc-800 pb-safe shadow-lg">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0a0a0a]/95 text-zinc-200 backdrop-blur border-t border-zinc-800 pb-safe shadow-lg">
       <div className="grid grid-cols-5 h-14 items-center">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -35,8 +32,8 @@ export function BottomNav() {
               href={item.href}
               className={`flex flex-col items-center justify-center py-1 transition-colors ${
                 isActive
-                  ? "text-yellow-600 dark:text-yellow-400 font-black"
-                  : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  ? "text-yellow-400 font-black"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
               <Icon className="w-4 h-4 mb-0.5" />
@@ -48,7 +45,7 @@ export function BottomNav() {
         {/* Cart Trigger in Mobile Bottom Bar */}
         <button
           onClick={() => openCart()}
-          className="flex flex-col items-center justify-center py-1 relative text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+          className="flex flex-col items-center justify-center py-1 relative text-zinc-400 hover:text-white"
         >
           <div className="relative">
             <ShoppingBag className="w-4 h-4 mb-0.5" />

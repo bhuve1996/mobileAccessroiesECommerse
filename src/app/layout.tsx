@@ -38,61 +38,59 @@ export const metadata: Metadata = {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
-      : "https://sastacover.com"
+      : "https://www.vmobilecity.com"
   ),
   title: {
-    default: "SastaCover | Best Cases, Screen Protectors & Fast Chargers",
-    template: "%s | SastaCover",
+    default: "VMobile City | Best Phone Covers, Screenguards & Mobile Accessories",
+    template: "%s | VMobile City",
   },
   description:
-    "Shop premium drop-tested phone cases, 9H tempered glass, 65W GaN chargers and MagSafe accessories for iPhone, Samsung, OnePlus & more across India with Free Delivery & COD.",
+    "Shop premium MagSafe anti-yellowing covers, 9H tempered glass, wireless audio, watch gear & 65W GaN fast chargers across India at VMobile City.",
   keywords: [
+    "VMobile City",
+    "vmobilecity",
     "mobile accessories India",
-    "iPhone 16 cases",
-    "Samsung S24 Ultra tempered glass",
+    "iPhone 17 Pro MagSafe case",
+    "Samsung S25 Ultra tempered glass",
     "65W GaN charger India",
-    "MagSafe car mount",
-    "OnePlus 12 covers",
-    "Cash on delivery phone accessories",
+    "custom phone covers",
   ],
-  authors: [{ name: "SastaCover" }],
-  creator: "SastaCover",
-  publisher: "SastaCover",
+  authors: [{ name: "VMobile City" }],
+  creator: "VMobile City",
+  publisher: "VMobile City",
   manifest: "/site.webmanifest",
   icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
-    ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://sastacover.com",
-    siteName: "SastaCover",
-    title: "SastaCover | Style & Armour for Your Phone",
+    url: "https://www.vmobilecity.com",
+    siteName: "VMobile City",
+    title: "VMobile City | Style & Armour for Your Phone",
     description:
-      "Engineered mobile accessories with 10ft drop protection, 9H privacy tempered glass & 65W GaN fast chargers with pan-India Cash on Delivery.",
+      "MagSafe anti-yellowing covers, 9H privacy tempered glass, wireless audio & 65W GaN chargers with Pan-India express delivery.",
     images: [
       {
         url: "/images/homepage-banner.jpg",
         width: 1200,
         height: 630,
-        alt: "SastaCover - Mobile Accessories Store",
+        alt: "VMobile City - Mobile Accessories Store",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SastaCover | Best Mobile Cases, Glass & GaN Chargers",
+    title: "VMobile City | Best Mobile Cases, Glass & Accessories",
     description:
-      "Drop-tested cases, scratch-free glass guards, and super-fast chargers for Apple, Samsung, OnePlus & more. Free express delivery on orders over ₹500.",
+      "Drop-tested cases, scratch-free screenguards, wireless audio & fast chargers for Apple, Samsung, OnePlus & more.",
     images: ["/images/homepage-banner.jpg"],
-    creator: "@sastacover",
+    creator: "@vmobilecity",
   },
   alternates: {
-    canonical: "https://sastacover.com",
+    canonical: "https://www.vmobilecity.com",
   },
 };
 
@@ -112,18 +110,31 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Store",
-              name: "SastaCover",
-              url: "https://sastacover.com",
-              logo: "https://sastacover.com/images/logo.png",
-              image: "https://sastacover.com/images/homepage-banner.jpg",
+              name: "VMobile City",
+              url: "https://www.vmobilecity.com",
+              logo: "https://www.vmobilecity.com/images/logo.svg",
+              image: "https://www.vmobilecity.com/images/homepage-banner.jpg",
+              telephone: "+91-8586037909",
+              sameAs: [
+                "https://www.instagram.com/vmobilecity?jplx=MXJvc2ZxcmJmNzIxaw==",
+                "https://youtube.com/@vmobilecity?si=jMd3KIYwaObf4e7C",
+              ],
               description:
-                "MagSafe Anti-Yellowing cases, 9H Edge-to-Edge screenguards, and custom photo covers across India.",
+                "MagSafe Anti-Yellowing cases, 9H Edge-to-Edge screenguards, wireless audio, and custom phone covers across India.",
             }),
           }}
         />
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-[4px] focus:bg-yellow-400 focus:text-black focus:font-black focus:text-xs focus:shadow-2xl"
+          >
+            Skip to main content
+          </a>
           <Header />
-          <main className="flex-1 w-full pt-[108px] md:pt-[96px] pb-2 overflow-x-clip">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1 w-full pt-[134px] md:pt-[126px] pb-2 overflow-x-clip focus:outline-none">
+            {children}
+          </main>
           <Footer />
           <Suspense fallback={null}>
             <BottomNav />

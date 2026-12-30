@@ -1,11 +1,11 @@
 {
-  "name": "ZapGear India",
-  "short_name": "ZapGear",
-  "description": "Premium Mobile Accessories, Cases, Screen Protectors & Fast Chargers in India",
+  "name": "VMobile City",
+  "short_name": "VMobile City",
+  "description": "Premium Mobile Covers, Screenguards, Wireless Audio & Fast Chargers across India",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#2563eb",
+  "background_color": "#0a0a0a",
+  "theme_color": "#facc15",
   "icons": [
     {
       "src": "/icon.svg",

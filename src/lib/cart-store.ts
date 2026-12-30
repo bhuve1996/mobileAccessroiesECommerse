@@ -15,11 +15,14 @@ interface CartItem {
 interface CartStore {
   items: CartItem[];
   isOpen: boolean;
+  appliedCoupon: string;
   openCart: () => void;
   closeCart: () => void;
   addItem: (item: Omit<CartItem, "id" | "quantity">) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
+  setAppliedCoupon: (code: string) => void;
+  clearCoupon: () => void;
   clearCart: () => void;
   totalItems: () => number;
   totalPrice: () => number;
@@ -28,8 +31,11 @@ interface CartStore {
 export const useCartStore = create<CartStore>((set, get) => ({
   items: [],
   isOpen: false,
+  appliedCoupon: "",
   openCart: () => set({ isOpen: true }),
   closeCart: () => set({ isOpen: false }),
+  setAppliedCoupon: (code) => set({ appliedCoupon: code.trim().toUpperCase() }),
+  clearCoupon: () => set({ appliedCoupon: "" }),
   addItem: (item) => {
     set((state) => {
       const existing = state.items.find(
@@ -52,7 +58,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
   removeItem: (id) => {
     set((state) => ({ items: state.items.filter((item) => item.id !== id) }));
   },
-  clearCart: () => set({ items: [] }),
+  clearCart: () => set({ items: [], appliedCoupon: "" }),
   updateQuantity: (id, delta) => {
     set((state) => ({
       items: state.items

@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin"],
     },
-    sitemap: "https://sastacover.com/sitemap.xml",
+    sitemap: "https://www.vmobilecity.com/sitemap.xml",
   };
 }

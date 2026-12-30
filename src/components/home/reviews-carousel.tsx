@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Star, ArrowRight, BadgeCheck } from "lucide-react";
+import { Star, ArrowRight, BadgeCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { CUSTOMER_REVIEWS } from "@/data/mock-data";
 
 export function ReviewsCarousel() {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (paused) return;
     const el = scrollRef.current;
     if (!el) return;
     const interval = setInterval(() => {
@@ -18,12 +20,12 @@ export function ReviewsCarousel() {
       } else {
         el.scrollBy({ left: 260, behavior: "smooth" });
       }
-    }, 3500);
+    }, 6800);
     return () => clearInterval(interval);
-  }, []);
+  }, [paused]);
 
   return (
-    <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+    <section className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-3 sm:py-4">
       <div className="flex items-center justify-between mb-2.5">
         <div>
           <h2 className="text-base sm:text-lg font-black text-black dark:text-white">
@@ -31,18 +33,40 @@ export function ReviewsCarousel() {
           </h2>
           <p className="text-[11px] text-zinc-500">4.9 ★ Rated by 10,000+ Verified Buyers</p>
         </div>
-        <Link
-          href="/shop"
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] bg-black dark:bg-yellow-400 text-white dark:text-black text-[11px] font-black hover:opacity-90 transition"
-        >
-          View All <ArrowRight className="w-3 h-3" />
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => scrollRef.current?.scrollBy({ left: -280, behavior: "smooth" })}
+            aria-label="Scroll reviews left"
+            className="hidden sm:flex w-7 h-7 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-yellow-400 hover:bg-yellow-400 hover:text-black items-center justify-center transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollRef.current?.scrollBy({ left: 280, behavior: "smooth" })}
+            aria-label="Scroll reviews right"
+            className="hidden sm:flex w-7 h-7 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-yellow-400 hover:bg-yellow-400 hover:text-black items-center justify-center transition-colors"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] bg-black dark:bg-yellow-400 text-white dark:text-black text-[11px] font-black hover:opacity-90 transition"
+          >
+            View All <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
       </div>
 
       {/* Compact Auto-scrolling Reviews: 2 on mobile, 3 on tablet, 4 on desktop */}
       <div
         ref={scrollRef}
-        className="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-mandatory pb-1 scrollbar-none"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setTimeout(() => setPaused(false), 2000)}
+        className="flex gap-2.5 sm:gap-3 overflow-x-auto snap-x snap-mandatory pb-1 scrollbar-none touch-auto"
       >
         {CUSTOMER_REVIEWS.map((rev) => (
           <div

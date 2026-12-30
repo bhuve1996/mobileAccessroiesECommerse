@@ -15,7 +15,13 @@ import {
 } from "lucide-react";
 import { STORE_LOCATIONS, StoreLocation } from "@/data/mock-data";
 import { useCartStore } from "@/lib/cart-store";
+import {
+  calculateOrderTotals,
+  resolveCouponDiscount,
+  useStorefrontConfig,
+} from "@/lib/storefront-config";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
+import { Tag } from "lucide-react";
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   const R = 6371;
@@ -31,9 +37,10 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, totalPrice, clearCart } = useCartStore();
+  const { items, appliedCoupon, setAppliedCoupon, clearCoupon, clearCart } = useCartStore();
+  const config = useStorefrontConfig();
   const [isLoggedIn] = useState(() =>
-    typeof window !== "undefined" ? Boolean(localStorage.getItem("sastacover_user")) : false
+    typeof window !== "undefined" ? Boolean(localStorage.getItem("vmobilecity_user")) : false
   );
 
   const [deliveryMode, setDeliveryMode] = useState<"ship" | "pickup">("ship");
@@ -45,10 +52,31 @@ export default function CheckoutPage() {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [pincode, setPincode] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [couponMsg, setCouponMsg] = useState("");
 
-  const subtotal = totalPrice();
-  const shipping = deliveryMode === "pickup" || subtotal >= 500 ? 0 : 49;
-  const finalTotal = subtotal + shipping;
+  const {
+    totalQty,
+    subtotal,
+    bulkRate,
+    bulkDiscount,
+    afterBulk,
+    couponDiscount,
+    shipping,
+    finalTotal,
+  } = calculateOrderTotals(items, config, appliedCoupon, deliveryMode === "pickup");
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = resolveCouponDiscount(couponInput, afterBulk, config);
+    if (res.valid) {
+      setAppliedCoupon(couponInput);
+      setCouponInput("");
+      setCouponMsg(`Applied! Saved ₹${res.discount}`);
+    } else {
+      setCouponMsg(res.error || "Invalid coupon code");
+    }
+  };
 
   const sortedStores = useMemo(() => {
     return STORE_LOCATIONS.map((s) => ({
@@ -77,20 +105,28 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    const orderId = `ZG-${Math.floor(100000 + Math.random() * 900000)}`;
+    const orderId = `VMC-${Math.floor(100000 + Math.random() * 900000)}`;
     const newOrder = {
       id: orderId,
       date: new Date().toLocaleDateString("en-IN"),
       total: finalTotal,
+      subtotal,
+      discountSaved: bulkDiscount + couponDiscount,
+      couponCode: couponDiscount > 0 ? appliedCoupon : null,
       status: "Confirmed (Prepaid)",
       deliveryMode,
+      paymentMethod: paymentMethod === "upi" ? "UPI Instant" : "Razorpay",
+      customerName: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
       store: deliveryMode === "pickup" ? selectedStore.name : null,
       items: items.map((i) => ({ title: i.title, qty: i.quantity, model: i.selectedModel })),
     };
 
     try {
-      const existing = JSON.parse(localStorage.getItem("sastacover_orders") || "[]");
-      localStorage.setItem("sastacover_orders", JSON.stringify([newOrder, ...existing]));
+      const existing = JSON.parse(localStorage.getItem("vmobilecity_orders") || "[]");
+      localStorage.setItem("vmobilecity_orders", JSON.stringify([newOrder, ...existing]));
+      window.dispatchEvent(new Event("vmobilecity-orders-updated"));
     } catch {
       // ignore
     }
@@ -100,7 +136,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5">
+    <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-5">
       <Breadcrumbs items={[{ label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
       <h1 className="text-2xl font-black text-black dark:text-white mb-6">
         Checkout (Prepaid Only)
@@ -202,7 +238,7 @@ export default function CheckoutPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <p className="text-xs font-bold text-zinc-600 dark:text-zinc-400">
-                    Select a nearby SastaCover store for free pickup:
+                    Select a nearby VMobile City store for free pickup:
                   </p>
                   <button
                     type="button"
@@ -304,11 +340,72 @@ export default function CheckoutPage() {
           <h2 className="text-base font-black text-black dark:text-white">
             Checkout Summary
           </h2>
-          <div className="space-y-2 text-xs">
+
+          {appliedCoupon && couponDiscount > 0 ? (
+            <div className="flex items-center justify-between px-3 py-2 rounded-[4px] bg-emerald-500/10 border border-emerald-500/30 text-xs">
+              <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5" />
+                {appliedCoupon} (-₹{couponDiscount})
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  clearCoupon();
+                  setCouponMsg("");
+                }}
+                className="text-[11px] font-bold text-zinc-500 hover:text-red-500"
+              >
+                Remove
+              </button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <input
+                type="text"
+                aria-label="Checkout coupon code"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleApplyCoupon(e);
+                  }
+                }}
+                placeholder={`Coupon (${config.discounts.couponCode})`}
+                className="flex-1 px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-bold uppercase placeholder:normal-case"
+              />
+              <button
+                type="button"
+                onClick={handleApplyCoupon}
+                className="px-3.5 py-2 rounded-[4px] bg-black dark:bg-yellow-400 text-white dark:text-black text-xs font-black"
+              >
+                Apply
+              </button>
+            </div>
+          )}
+          {couponMsg && (
+            <p className={`text-xs font-bold ${couponDiscount > 0 ? "text-emerald-600" : "text-red-500"}`}>
+              {couponMsg}
+            </p>
+          )}
+
+          <div className="space-y-2 text-xs border-t border-zinc-200 dark:border-zinc-800 pt-3">
             <div className="flex justify-between">
-              <span className="text-zinc-500">Items ({items.length})</span>
+              <span className="text-zinc-500">Items ({totalQty})</span>
               <span className="font-bold">₹{subtotal}</span>
             </div>
+            {bulkDiscount > 0 && (
+              <div className="flex justify-between text-emerald-600 font-bold">
+                <span>Bundle Discount ({Math.round(bulkRate * 100)}%)</span>
+                <span>-₹{bulkDiscount}</span>
+              </div>
+            )}
+            {couponDiscount > 0 && (
+              <div className="flex justify-between text-emerald-600 font-bold">
+                <span>Coupon ({appliedCoupon})</span>
+                <span>-₹{couponDiscount}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-zinc-500">Shipping</span>
               <span className="font-bold text-emerald-600">

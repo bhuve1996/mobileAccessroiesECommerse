@@ -1,6 +1,7 @@
 export const instant = false;
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, BookOpen, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BLOG_POSTS } from "@/data/mock-data";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
@@ -14,8 +15,9 @@ export default async function BlogDetailPage({
   const blog = BLOG_POSTS.find((b) => b.id === id) || BLOG_POSTS[0];
 
   return (
-    <article className="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-4">
+    <article className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-5 space-y-4">
       <Breadcrumbs items={[{ label: "Journal", href: "/blog" }, { label: blog.title }]} />
+      <div className="max-w-4xl space-y-4">
       <Link
         href="/blog"
         className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-yellow-400"
@@ -34,6 +36,17 @@ export default async function BlogDetailPage({
         <h1 className="text-2xl sm:text-4xl font-black text-black dark:text-white leading-tight">
           {blog.title}
         </h1>
+      </div>
+
+      <div className="relative h-48 sm:h-64 w-full rounded-[4px] overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <Image
+          src={blog.image}
+          alt={blog.title}
+          fill
+          sizes="(max-width: 768px) 100vw, 896px"
+          className="object-cover"
+          priority
+        />
       </div>
 
       <div className="p-6 sm:p-8 rounded-[4px] bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-5 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -85,6 +98,7 @@ export default async function BlogDetailPage({
             Design Your Own Case
           </Link>
         </div>
+      </div>
       </div>
     </article>
   );

@@ -1,56 +1,93 @@
 "use client";
 
 import { useCartStore } from "@/lib/cart-store";
+import {
+  calculateOrderTotals,
+  resolveCouponDiscount,
+  useStorefrontConfig,
+} from "@/lib/storefront-config";
 import { formatINR } from "@/lib/utils";
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function CartDrawer() {
-  const { items, isOpen, closeCart, updateQuantity, removeItem, totalPrice } = useCartStore();
-  const [couponCode, setCouponCode] = useState("");
-  const [appliedDiscount, setAppliedDiscount] = useState<number | null>(null);
+  const {
+    items,
+    isOpen,
+    closeCart,
+    updateQuantity,
+    removeItem,
+    appliedCoupon,
+    setAppliedCoupon,
+    clearCoupon,
+  } = useCartStore();
+  const config = useStorefrontConfig();
+  const { discounts } = config;
+  const [couponInput, setCouponInput] = useState("");
   const [couponError, setCouponError] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCart();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
 
-  const total = totalPrice();
-  const freeShippingThreshold = 500;
-  const progressToFreeShipping = Math.min(100, (total / freeShippingThreshold) * 100);
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - total);
+  const totals = calculateOrderTotals(items, config, appliedCoupon);
+  const {
+    totalQty,
+    subtotal,
+    bulkRate,
+    bulkDiscount,
+    afterBulk,
+    couponDiscount,
+    afterDiscounts,
+    freeShippingThreshold,
+    shipping,
+    finalTotal,
+    remainingForFreeShipping,
+  } = totals;
+
+  const progressToFreeShipping = Math.min(100, (afterDiscounts / freeShippingThreshold) * 100);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
     setCouponError("");
-    if (couponCode.trim().toUpperCase() === "INDIAFIRST") {
-      const discount = Math.round(total * 0.1);
-      setAppliedDiscount(discount);
+    const res = resolveCouponDiscount(couponInput, afterBulk, config);
+    if (res.valid) {
+      setAppliedCoupon(couponInput);
+      setCouponInput("");
     } else {
-      setCouponError("Invalid coupon code. Try 'INDIAFIRST'");
+      setCouponError(res.error || "Invalid coupon code");
     }
   };
 
-  const finalAmount = total - (appliedDiscount || 0);
-
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div role="dialog" aria-modal="true" aria-label="Shopping bag" className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
+        aria-hidden="true"
         onClick={closeCart}
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade-in"
       />
 
       {/* Drawer */}
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-950 h-full shadow-2xl flex flex-col z-10 transition-transform animate-in slide-in-from-right duration-300">
+      <div className="relative w-full max-w-md bg-white dark:bg-zinc-950 h-full shadow-2xl flex flex-col z-10 animate-slide-right">
         {/* Header */}
         <div className="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="font-bold text-base sm:text-lg text-zinc-900 dark:text-zinc-100">
-              Your Bag ({items.reduce((acc, i) => acc + i.quantity, 0)})
+              Your Bag ({totalQty})
             </h3>
           </div>
           <button
+            type="button"
             onClick={closeCart}
             aria-label="Close cart"
             className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500"
@@ -89,6 +126,7 @@ export function CartDrawer() {
                 Browse our high-protection cases, UV glass, or 65W fast chargers to get started.
               </p>
               <button
+                type="button"
                 onClick={closeCart}
                 className="mt-4 px-4 py-2 rounded-[4px] bg-yellow-400 text-black text-xs font-black hover:bg-yellow-300"
               >
@@ -102,11 +140,13 @@ export function CartDrawer() {
                 className="flex gap-3 p-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 relative group"
               >
                 <div className="w-16 h-16 rounded-[4px] overflow-hidden bg-zinc-100 dark:bg-zinc-800 shrink-0 relative">
-                  {/* Fallback image */}
-                  <img
+                  <Image
                     src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="64px"
+                    unoptimized={item.image.startsWith("http") || item.image.startsWith("data:")}
+                    className="object-cover"
                   />
                 </div>
 
@@ -133,28 +173,33 @@ export function CartDrawer() {
                   <div className="flex items-center justify-between mt-2">
                     <div className="flex items-center border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden bg-white dark:bg-zinc-800">
                       <button
+                        type="button"
                         onClick={() => updateQuantity(item.id, -1)}
+                        aria-label={`Decrease quantity for ${item.title}`}
                         className="w-6 h-6 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300"
                       >
-                        <Minus className="w-3 h-3" />
+                        <Minus className="w-3 h-3" aria-hidden="true" />
                       </button>
                       <span className="w-8 text-center text-xs font-bold text-zinc-800 dark:text-zinc-200">
                         {item.quantity}
                       </span>
                       <button
+                        type="button"
                         onClick={() => updateQuantity(item.id, 1)}
+                        aria-label={`Increase quantity for ${item.title}`}
                         className="w-6 h-6 flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3 h-3" aria-hidden="true" />
                       </button>
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => removeItem(item.id)}
-                      className="text-zinc-400 hover:text-red-500 p-1 transition-colors"
-                      aria-label="Remove item"
+                      className="text-zinc-500 dark:text-zinc-400 hover:text-red-500 p-1 transition-colors"
+                      aria-label={`Remove ${item.title} from bag`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -166,48 +211,80 @@ export function CartDrawer() {
         {/* Footer / Checkout */}
         {items.length > 0 && (
           <div className="p-5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 space-y-3">
+            {/* Bundle Hint */}
+            <div className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300">
+              {bulkDiscount > 0 ? (
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  Bundle Offer Unlocked: {Math.round(bulkRate * 100)}% OFF applied!
+                </span>
+              ) : (
+                <span>
+                  Add {Math.max(1, 2 - totalQty)} more item(s) for {discounts.buy2DiscountPercent}% OFF ({discounts.buy3DiscountPercent}% OFF on 3+)
+                </span>
+              )}
+            </div>
+
             {/* Coupon Code Box */}
-            <form onSubmit={handleApplyCoupon} className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Coupon code (INDIAFIRST)"
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value)}
-                className="flex-1 text-xs px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 uppercase placeholder:normal-case focus:outline-none focus:ring-2 focus:ring-yellow-400"
-              />
-              <button
-                type="submit"
-                className="px-3 py-2 text-xs font-black rounded-[4px] bg-black dark:bg-yellow-400 text-yellow-400 dark:text-black hover:opacity-90 transition"
-              >
-                Apply
-              </button>
-            </form>
-            {couponError && <p className="text-[11px] text-red-500">{couponError}</p>}
-            {appliedDiscount && (
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                <Tag className="w-3 h-3" /> Extra {formatINR(appliedDiscount)} discount applied!
-              </p>
+            {appliedCoupon && couponDiscount > 0 ? (
+              <div className="flex items-center justify-between px-3 py-2 rounded-[4px] bg-emerald-500/10 border border-emerald-500/30 text-xs">
+                <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5" />
+                  {appliedCoupon} (-{formatINR(couponDiscount)})
+                </span>
+                <button
+                  type="button"
+                  onClick={clearCoupon}
+                  aria-label="Remove coupon"
+                  className="text-[11px] font-bold text-zinc-500 hover:text-red-500"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                <input
+                  type="text"
+                  aria-label="Coupon code"
+                  placeholder={`Coupon code (${discounts.couponCode})`}
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  className="flex-1 text-xs px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 uppercase placeholder:normal-case focus:outline-none focus:ring-2 focus:ring-yellow-400"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-2 text-xs font-black rounded-[4px] bg-black dark:bg-yellow-400 text-yellow-400 dark:text-black hover:opacity-90 transition"
+                >
+                  Apply
+                </button>
+              </form>
             )}
+            {couponError && <p className="text-[11px] text-red-500">{couponError}</p>}
 
             {/* Bill Summary */}
             <div className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span className="font-medium text-zinc-900 dark:text-zinc-100">{formatINR(total)}</span>
+                <span className="font-medium text-zinc-900 dark:text-zinc-100">{formatINR(subtotal)}</span>
               </div>
-              {appliedDiscount && (
+              {bulkDiscount > 0 && (
+                <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span>Bundle Discount ({Math.round(bulkRate * 100)}%)</span>
+                  <span>-{formatINR(bulkDiscount)}</span>
+                </div>
+              )}
+              {couponDiscount > 0 && (
                 <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
-                  <span>Coupon Discount</span>
-                  <span>-{formatINR(appliedDiscount)}</span>
+                  <span>Coupon ({appliedCoupon})</span>
+                  <span>-{formatINR(couponDiscount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span>Delivery</span>
-                <span>{remainingForFreeShipping === 0 ? <strong className="text-emerald-600">FREE</strong> : "₹49"}</span>
+                <span>{shipping === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shipping)}</span>
               </div>
               <div className="flex justify-between text-sm font-extrabold text-zinc-900 dark:text-zinc-100 pt-1 border-t border-zinc-200 dark:border-zinc-800">
                 <span>Total Amount</span>
-                <span>{formatINR(finalAmount + (remainingForFreeShipping === 0 ? 0 : 49))}</span>
+                <span>{formatINR(finalTotal)}</span>
               </div>
             </div>
 

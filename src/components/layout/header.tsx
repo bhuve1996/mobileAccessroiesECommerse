@@ -2,216 +2,166 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Search,
   ShoppingBag,
   Heart,
   Menu,
   X,
-  Shield,
-  Maximize2,
+  Palette,
   Package,
   ChevronRight,
   ChevronDown,
+  Plus,
+  Minus,
   User,
-  Zap,
-  Headphones,
-  Watch,
-  Disc,
   Grid,
+  Smartphone,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/common/social-icons";
+import { toModelSlug } from "@/lib/catalog-helpers";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { TopPromoBanner } from "@/components/home/top-promo-banner";
 import { useCartStore } from "@/lib/cart-store";
-import { BRANDS, CATEGORIES, PRODUCTS } from "@/data/mock-data";
+import { useWishlist } from "@/lib/wishlist-store";
+import { useIsClient } from "@/lib/use-client-storage";
+import { useStorefrontConfig, useStorefrontProducts } from "@/lib/storefront-config";
+import { BRANDS } from "@/data/mock-data";
 import { Suspense, useEffect, useState, useMemo, useRef } from "react";
 
-interface MegaMenuSection {
-  key: string;
-  label: string;
-  href: string;
-  columns: {
-    heading: string;
-    links: { label: string; href: string }[];
-  }[];
-  featured: {
-    title: string;
-    subtitle: string;
-    href: string;
-    image: string;
-  };
+interface MegaMenuCategory {
+  id: string;
+  heading: string;
+  links: { label: string; href: string }[];
 }
 
-const MEGA_MENUS: MegaMenuSection[] = [
+// 3 Mega-Menu Categories with exact 14 Subcategory Links (5 + 4 + 5)
+const VIEW_ALL_MEGA_CATEGORIES: MegaMenuCategory[] = [
   {
-    key: "covers",
-    label: "Covers",
-    href: "/shop?category=cases-covers",
-    columns: [
-      {
-        heading: "Popular Cover Styles",
-        links: [
-          { label: "Anti-Yellowing Clear Covers", href: "/shop?category=cases-covers" },
-          { label: "MagSafe Black Border Covers", href: "/product/magsafe-anti-yellowing-iphone-17-pro" },
-          { label: "Frosted Matte Covers", href: "/shop?category=cases-covers" },
-          { label: "Camera Stand Ring Covers", href: "/shop?category=cases-covers" },
-        ],
-      },
-      {
-        heading: "Shop Covers by Brand",
-        links: [
-          { label: "Apple iPhone Covers", href: "/brand/apple" },
-          { label: "Samsung Galaxy Covers", href: "/brand/samsung" },
-          { label: "OnePlus Covers", href: "/brand/oneplus" },
-          { label: "Nothing & Pixel Covers", href: "/brand/nothing" },
-        ],
-      },
+    id: "cases-covers",
+    heading: "Cases & Covers",
+    links: [
+      { label: "Phone Cases", href: "/shop?category=cases-covers" },
+      { label: "Stylish Cases", href: "/shop?category=cases-covers&q=MagSafe" },
+      { label: "Tablet Cases", href: "/shop?category=cases-covers&q=Tablet" },
+      { label: "MacBook Cases", href: "/shop?category=cases-covers&q=MacBook" },
+      { label: "Customize Cases", href: "/design-your-case" },
     ],
-    featured: {
-      title: "iPhone 17 Pro MagSafe Cover",
-      subtitle: "Anti-Yellowing · Flat ₹180",
-      href: "/product/magsafe-anti-yellowing-iphone-17-pro",
-      image: "/images/products/magsafe-case.jpg",
-    },
   },
   {
-    key: "cases",
-    label: "Cases",
-    href: "/shop?category=magsafe",
-    columns: [
-      {
-        heading: "Protective Cases",
-        links: [
-          { label: "MagSafe Magnetic Cases", href: "/shop?category=magsafe" },
-          { label: "10ft Drop Armor Cases", href: "/shop?category=cases-covers" },
-          { label: "Customise Photo Cases", href: "/design-your-case" },
-          { label: "Shockproof Bumper Cases", href: "/shop?category=cases-covers" },
-        ],
-      },
-      {
-        heading: "Screenguards & Lens",
-        links: [
-          { label: "9H Edge-to-Edge Glass", href: "/shop?category=tempered-glass" },
-          { label: "28° Privacy Screenguards", href: "/shop?category=tempered-glass" },
-          { label: "Camera Lens Protectors", href: "/shop?category=tempered-glass" },
-        ],
-      },
+    id: "screen-guards",
+    heading: "Screen Guards",
+    links: [
+      { label: "Phone Screen Guard", href: "/shop?category=tempered-glass" },
+      { label: "Camera Protectors", href: "/shop?category=tempered-glass&q=Camera" },
+      { label: "Tablet Screen Guard", href: "/shop?category=tempered-glass&q=Tablet" },
+      { label: "iPad Screen Guard", href: "/shop?category=tempered-glass&q=iPad" },
     ],
-    featured: {
-      title: "AeroShield Frosted MagSafe",
-      subtitle: "N52 Magnet · ₹299",
-      href: "/product/prod-1",
-      image: "/images/products/custom-cases.jpg",
-    },
   },
   {
-    key: "accessories",
-    label: "Accessories",
-    href: "/shop?category=fast-chargers",
-    columns: [
-      {
-        heading: "Audio & Wearables",
-        links: [
-          { label: "Wireless Audio (Up to 40% OFF)", href: "/shop?category=wireless-audio" },
-          { label: "Watch Accessories (Up to 50% OFF)", href: "/shop?category=watch-accessories" },
-          { label: "MagSafe Qi2 Wireless Chargers", href: "/shop?category=magsafe" },
-        ],
-      },
-      {
-        heading: "Power & Auto",
-        links: [
-          { label: "65W / 120W GaN Fast Chargers", href: "/shop?category=fast-chargers" },
-          { label: "100W Braided Type-C Cables", href: "/shop?category=cables" },
-          { label: "Magnetic Car Mounts", href: "/shop?category=car-accessories" },
-        ],
-      },
+    id: "accessories",
+    heading: "Accessories",
+    links: [
+      { label: "AirPods Cases", href: "/shop?category=wireless-audio&q=AirPods" },
+      { label: "Charger Cases", href: "/shop?category=fast-chargers&q=Charger" },
+      { label: "Phone Charms", href: "/shop?q=Charm" },
+      { label: "Watch Accessories", href: "/shop?category=watch-accessories" },
+      { label: "Mobile Skins", href: "/shop?q=Skin" },
     ],
-    featured: {
-      title: "65W GaN Dual Fast Charger",
-      subtitle: "Flash Sale · ₹999",
-      href: "/product/prod-3",
-      image: "/images/products/fast-charger.jpg",
-    },
   },
+];
+
+const QUICK_CATEGORY_PILLS = [
+  { label: "MagSafe Cases", href: "/shop?category=magsafe" },
+  { label: "Privacy Glass", href: "/shop?category=tempered-glass&q=Privacy" },
+  { label: "Braided Cables", href: "/shop?category=cables" },
+  { label: "Car Mounts", href: "/shop?category=car-accessories" },
+  { label: "Wireless Audio", href: "/shop?category=wireless-audio" },
 ];
 
 function DesktopMegaMenuBar() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const category = searchParams.get("category");
-  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [megaOpen, setMegaOpen] = useState(false);
+  const { discounts } = useStorefrontConfig();
 
-  const activeMenu = MEGA_MENUS.find((m) => m.key === hoveredMenu) || null;
+  const isViewAllActive = pathname === "/shop";
+  const isCustomActive = pathname === "/design-your-case";
 
-  const isAllProducts = pathname === "/shop" && !category && !searchParams.get("brand");
-  const isCases = pathname === "/shop" && category === "cases-covers";
-  const isMagsafe = pathname === "/shop" && category === "magsafe";
-  const isGlass = pathname === "/shop" && category === "tempered-glass";
-  const isAudio = pathname === "/shop" && category === "wireless-audio";
-  const isWatch = pathname === "/shop" && category === "watch-accessories";
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMegaOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [megaOpen]);
 
-  const linkClass = (active: boolean) =>
+  const itemClass = (active: boolean) =>
     active
-      ? "inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] bg-yellow-400 text-black text-xs font-black transition-colors"
-      : "inline-flex items-center gap-1 px-3 py-1.5 rounded-[4px] text-xs font-bold text-zinc-200 hover:bg-zinc-800 hover:text-yellow-400 transition-colors";
+      ? "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] bg-yellow-400 text-black text-xs font-black transition-colors"
+      : "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] text-xs font-bold text-zinc-200 hover:bg-zinc-800 hover:text-yellow-400 transition-colors";
 
   return (
     <div
       className="relative hidden md:block bg-black text-white border-t border-zinc-800"
-      onMouseLeave={() => setHoveredMenu(null)}
+      onMouseLeave={() => setMegaOpen(false)}
     >
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 h-10 flex items-center justify-between gap-4">
-        <nav className="flex items-center gap-1">
-          {MEGA_MENUS.map((menu) => {
-            const isActive =
-              (menu.key === "covers" && isCases) ||
-              (menu.key === "cases" && isMagsafe) ||
-              (menu.key === "accessories" && (isAudio || isWatch));
-            return (
-              <div
-                key={menu.key}
-                onMouseEnter={() => setHoveredMenu(menu.key)}
-                className="relative"
-              >
-                <Link href={menu.href} className={linkClass(isActive || hoveredMenu === menu.key)}>
-                  <span>{menu.label}</span>
-                  <ChevronDown className="w-3 h-3 opacity-80" />
-                </Link>
-              </div>
-            );
-          })}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 h-10 flex items-center justify-between gap-4">
+        {/* Strictly 3 Main Navigation Items on Desktop */}
+        <nav aria-label="Primary categories" className="flex items-center gap-2">
+          <div onMouseEnter={() => setMegaOpen(true)} className="relative">
+            <Link
+              href="/shop"
+              aria-haspopup="true"
+              aria-expanded={megaOpen}
+              onClick={() => setMegaOpen(false)}
+              className={itemClass(isViewAllActive || megaOpen)}
+            >
+              <Grid className={`w-3.5 h-3.5 ${isViewAllActive || megaOpen ? "text-black" : "text-yellow-400"}`} />
+              <span>View All Products</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  megaOpen ? "rotate-180" : ""
+                }`}
+              />
+            </Link>
+          </div>
 
-          <Link href="/shop?category=tempered-glass" className={linkClass(isGlass)}>
-            <Maximize2 className="w-3 h-3 text-yellow-400" />
-            <span>Screenguards</span>
+          <Link href="/#device-selector" className={itemClass(false)}>
+            <Smartphone className="w-3.5 h-3.5 text-yellow-400" />
+            <span>Shop for Your Phone</span>
           </Link>
 
-          <Link href="/shop" className={linkClass(isAllProducts)}>
-            <Grid className="w-3 h-3 text-yellow-400" />
-            <span>All Products</span>
+          <Link href="/design-your-case" className={itemClass(isCustomActive)}>
+            <Palette className={`w-3.5 h-3.5 ${isCustomActive ? "text-black" : "text-yellow-400"}`} />
+            <span>Custom Designs</span>
           </Link>
         </nav>
 
-        <span className="text-[11px] font-bold text-yellow-400">
-          Buy 2 Get 10% OFF · Buy 3+ Get 15% OFF
-        </span>
+        <Link
+          href="/bundles"
+          className="text-[11px] font-black px-2.5 py-1 rounded-[4px] bg-yellow-400/15 hover:bg-yellow-400 text-yellow-400 hover:text-black border border-yellow-400/40 transition-colors"
+        >
+          Buy 2 Get {discounts.buy2DiscountPercent}% OFF · Buy 3+ Get {discounts.buy3DiscountPercent}% OFF →
+        </Link>
       </div>
 
-      {/* Hover Mega Menu Dropdown */}
-      {activeMenu && (
-        <div className="absolute left-0 right-0 top-full bg-white dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 shadow-2xl z-50">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 py-5 grid grid-cols-12 gap-6">
-            {activeMenu.columns.map((col) => (
-              <div key={col.heading} className="col-span-4 space-y-2.5">
+      {/* View All Products Mega Menu Dropdown (3 Categories, 14 Subcategory Links) */}
+      {megaOpen && (
+        <div className="absolute left-0 right-0 top-full bg-white dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 shadow-2xl z-50 animate-slide-down">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-5 grid grid-cols-12 gap-6">
+            {VIEW_ALL_MEGA_CATEGORIES.map((cat) => (
+              <div key={cat.id} className="col-span-3 space-y-2.5">
                 <p className="text-[11px] font-black uppercase tracking-wider text-yellow-600 dark:text-yellow-400 border-b border-zinc-100 dark:border-zinc-800 pb-1.5">
-                  {col.heading}
+                  {cat.heading}
                 </p>
-                <ul className="space-y-1.5">
-                  {col.links.map((l) => (
+                <ul className="space-y-1">
+                  {cat.links.map((l) => (
                     <li key={l.label}>
                       <Link
                         href={l.href}
-                        onClick={() => setHoveredMenu(null)}
+                        onClick={() => setMegaOpen(false)}
                         className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-yellow-400 flex items-center justify-between py-1 transition-colors"
                       >
                         <span>{l.label}</span>
@@ -223,32 +173,93 @@ function DesktopMegaMenuBar() {
               </div>
             ))}
 
-            {/* Featured Card */}
-            <div className="col-span-4">
+            {/* Featured Promo Box inside Mega Menu */}
+            <div className="col-span-3 flex flex-col justify-between gap-3">
               <Link
-                href={activeMenu.featured.href}
-                onClick={() => setHoveredMenu(null)}
-                className="group flex items-center gap-3.5 p-3 rounded-[4px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 transition-colors"
+                href="/product/magsafe-anti-yellowing-iphone-17-pro"
+                onClick={() => setMegaOpen(false)}
+                className="group flex items-center gap-3 p-3 rounded-[4px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 transition-colors"
               >
-                <div className="relative w-20 h-20 rounded-[4px] overflow-hidden shrink-0 bg-zinc-800">
+                <div className="relative w-16 h-16 rounded-[4px] overflow-hidden shrink-0 bg-zinc-800">
                   <Image
-                    src={activeMenu.featured.image}
-                    alt={activeMenu.featured.title}
+                    src="/images/products/magsafe-case.jpg"
+                    alt="MagSafe Anti-Yellowing Case"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform"
                   />
                 </div>
                 <div>
                   <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-[4px] bg-yellow-400 text-black">
-                    Featured
+                    Bestseller
                   </span>
-                  <h4 className="text-xs font-black text-black dark:text-white mt-1.5">
-                    {activeMenu.featured.title}
+                  <h4 className="text-xs font-black text-black dark:text-white mt-1">
+                    iPhone 17 Pro MagSafe
                   </h4>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">
-                    {activeMenu.featured.subtitle}
-                  </p>
+                  <p className="text-[11px] text-zinc-500">₹180 · 56% OFF</p>
                 </div>
+              </Link>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Trending &amp; New Categories
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {QUICK_CATEGORY_PILLS.map((pill) => (
+                    <Link
+                      key={pill.label}
+                      href={pill.href}
+                      onClick={() => setMegaOpen(false)}
+                      className="px-2 py-1 rounded-[4px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 transition-colors"
+                    >
+                      {pill.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <Link
+                  href="/bundles"
+                  onClick={() => setMegaOpen(false)}
+                  className="py-2 rounded-[4px] bg-black dark:bg-zinc-900 border border-yellow-400 text-yellow-400 text-[11px] font-black text-center hover:bg-yellow-400 hover:text-black transition-colors"
+                >
+                  Bundle Deals
+                </Link>
+                <Link
+                  href="/shop"
+                  onClick={() => setMegaOpen(false)}
+                  className="py-2 rounded-[4px] bg-yellow-400 hover:bg-yellow-300 text-black text-[11px] font-black text-center transition-colors"
+                >
+                  All Products →
+                </Link>
+              </div>
+            </div>
+
+            {/* 3-Column Utility Row: My Account | WhatsApp | Track Order */}
+            <div className="col-span-12 pt-3 border-t border-zinc-100 dark:border-zinc-800 grid grid-cols-3 gap-3">
+              <Link
+                href="/login"
+                onClick={() => setMegaOpen(false)}
+                className="flex items-center justify-center gap-2 py-2 px-3 rounded-[4px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-xs font-bold text-zinc-800 dark:text-zinc-100 transition-colors"
+              >
+                <User className="w-3.5 h-3.5 text-yellow-500 shrink-0" />
+                <span>My Account</span>
+              </Link>
+              <a
+                href="https://wa.me/918586037909?text=Hi%20VMobile%20City%2C%20I%20have%20an%20enquiry"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMegaOpen(false)}
+                className="flex items-center justify-center gap-2 py-2 px-3 rounded-[4px] bg-emerald-600/10 border border-emerald-500/40 hover:bg-emerald-600 text-emerald-600 dark:text-emerald-400 hover:text-white text-xs font-bold transition-colors"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>WhatsApp</span>
+              </a>
+              <Link
+                href="/orders"
+                onClick={() => setMegaOpen(false)}
+                className="flex items-center justify-center gap-2 py-2 px-3 rounded-[4px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-xs font-bold text-zinc-800 dark:text-zinc-100 transition-colors"
+              >
+                <Package className="w-3.5 h-3.5 text-yellow-500 shrink-0" />
+                <span>Track Order</span>
               </Link>
             </div>
           </div>
@@ -260,17 +271,18 @@ function DesktopMegaMenuBar() {
 
 export function Header() {
   const router = useRouter();
+  const isClient = useIsClient();
   const totalItems = useCartStore((s) => s.totalItems);
   const openCart = useCartStore((s) => s.openCart);
-  const [itemsCount, setItemsCount] = useState(0);
+  const { count: rawWishlistCount } = useWishlist();
+  const itemsCount = isClient ? totalItems() : 0;
+  const wishlistCount = isClient ? rawWishlistCount : 0;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileProductsExpanded, setMobileProductsExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setItemsCount(totalItems());
-  }, [totalItems]);
+  const { discounts } = useStorefrontConfig();
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -278,24 +290,35 @@ export function Header() {
         setSearchFocused(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setSearchFocused(false);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
+  const allProducts = useStorefrontProducts();
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return { models: [], products: [] };
 
-    const models: { brand: string; model: string }[] = [];
+    const models: { brand: string; brandSlug: string; model: string }[] = [];
     BRANDS.forEach((b) => {
       b.models.forEach((m) => {
         if (m.toLowerCase().includes(q) || b.name.toLowerCase().includes(q)) {
-          models.push({ brand: b.name, model: m });
+          models.push({ brand: b.name, brandSlug: b.slug, model: m });
         }
       });
     });
 
-    const products = PRODUCTS.filter(
+    const products = allProducts.filter(
       (p) =>
         p.title.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q) ||
@@ -304,38 +327,38 @@ export function Header() {
     ).slice(0, 4);
 
     return { models: models.slice(0, 5), products };
-  }, [searchQuery]);
+  }, [allProducts, searchQuery]);
 
-  const handleModelSelect = (model: string) => {
+  const handleModelSelect = (brandSlug: string, model: string) => {
     setSearchFocused(false);
     setSearchQuery("");
-    router.push(`/shop?model=${encodeURIComponent(model)}`);
+    router.push(`/brand/${brandSlug}/${toModelSlug(model)}`);
   };
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-40 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md transition-colors">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4">
+      <header className="fixed top-0 left-0 right-0 z-40 w-full border-b border-zinc-800 bg-[#0a0a0a]/95 text-white backdrop-blur-md transition-colors">
+        <TopPromoBanner />
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Hamburger + Brand Logo */}
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
-              className="w-9 h-9 rounded-[4px] flex items-center justify-center border border-zinc-200 dark:border-zinc-800 hover:bg-yellow-400 hover:text-black hover:border-yellow-400 text-zinc-800 dark:text-zinc-200 transition-colors"
+              aria-expanded={menuOpen}
+              className="w-9 h-9 rounded-[4px] flex items-center justify-center border border-zinc-800 hover:bg-yellow-400 hover:text-black hover:border-yellow-400 text-zinc-200 transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <Link
-              href="/"
-              className="flex items-center shrink-0 group min-h-[40px] bg-black dark:bg-transparent px-2 py-1 rounded-[4px]"
-            >
+            <Link href="/" className="flex items-center shrink-0 group min-h-[40px] px-1 py-1">
               <Image
                 src="/images/logo.svg"
-                alt="SastaCover"
-                width={170}
+                alt="VMobile City"
+                width={175}
                 height={34}
-                className="h-7 sm:h-8 w-auto object-contain group-hover:scale-105 transition-transform dark:brightness-110"
+                className="h-7 sm:h-8 w-auto object-contain group-hover:scale-105 transition-transform"
                 priority
               />
             </Link>
@@ -346,6 +369,7 @@ export function Header() {
             <div className="relative w-full">
               <input
                 type="text"
+                aria-label="Search phone model, case, or screen guard"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -359,13 +383,13 @@ export function Header() {
                   }
                 }}
                 placeholder="Search phone model, MagSafe case, tempered glass..."
-                className="w-full text-xs sm:text-sm pl-10 pr-4 py-2 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 focus:bg-white dark:focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 transition-all"
+                className="w-full text-xs sm:text-sm pl-10 pr-4 py-2 rounded-[4px] border border-zinc-700 bg-zinc-900 focus:bg-zinc-950 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-zinc-100 placeholder:text-zinc-400 transition-all"
               />
               <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
 
             {searchFocused && searchQuery.trim().length > 0 && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] shadow-2xl overflow-hidden z-50">
+              <div className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-[4px] shadow-2xl overflow-hidden z-50 animate-slide-down">
                 {searchResults.models.length === 0 && searchResults.products.length === 0 ? (
                   <div className="p-4 text-xs text-zinc-500 text-center">
                     No models or products found for &ldquo;{searchQuery}&rdquo;
@@ -379,8 +403,8 @@ export function Header() {
                         </p>
                         {searchResults.models.map((item) => (
                           <button
-                            key={item.model}
-                            onClick={() => handleModelSelect(item.model)}
+                            key={`${item.brandSlug}-${item.model}`}
+                            onClick={() => handleModelSelect(item.brandSlug, item.model)}
                             className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-yellow-400/20 rounded-[4px] transition-colors text-left"
                           >
                             <span>
@@ -422,34 +446,40 @@ export function Header() {
           <div className="flex items-center gap-1.5">
             <Link
               href="/orders"
-              className="hidden lg:inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-semibold transition"
+              className="hidden lg:inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-[4px] border border-zinc-800 hover:bg-zinc-900 text-zinc-200 font-semibold transition"
             >
-              <Package className="w-3.5 h-3.5" />
+              <Package className="w-3.5 h-3.5 text-yellow-400" />
               Orders
             </Link>
 
             <Link
               href="/login"
               aria-label="Login"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-semibold transition"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-2 rounded-[4px] border border-zinc-800 hover:bg-zinc-900 text-zinc-200 font-semibold transition"
             >
-              <User className="w-3.5 h-3.5" />
+              <User className="w-3.5 h-3.5 text-yellow-400" />
               Login
             </Link>
 
             <ThemeToggle />
 
             <Link
-              href="/shop"
-              aria-label="Wishlist"
-              className="w-9 h-9 rounded-[4px] flex items-center justify-center border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 transition-colors"
+              href="/wishlist"
+              aria-label={`Wishlist with ${wishlistCount} saved items`}
+              className="relative w-9 h-9 rounded-[4px] flex items-center justify-center border border-zinc-800 hover:bg-zinc-900 hover:border-yellow-400 text-zinc-200 transition-colors"
             >
-              <Heart className="w-4 h-4" />
+              <Heart className={`w-4 h-4 ${wishlistCount > 0 ? "text-red-500 fill-red-500" : ""}`} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-yellow-400 text-black text-[9px] font-black w-4 h-4 rounded-[4px] flex items-center justify-center shadow">
+                  {wishlistCount}
+                </span>
+              )}
             </Link>
 
             <button
+              type="button"
               onClick={() => openCart()}
-              aria-label="Cart"
+              aria-label={`Shopping bag with ${itemsCount} items`}
               className="relative flex items-center justify-center h-9 px-3 sm:px-4 rounded-[4px] bg-yellow-400 hover:bg-yellow-300 text-black font-black text-xs sm:text-sm gap-1.5 shadow-sm transition-transform active:scale-95"
             >
               <ShoppingBag className="w-4 h-4" />
@@ -468,6 +498,7 @@ export function Header() {
           <div className="relative">
             <input
               type="text"
+              aria-label="Search products on mobile"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -476,35 +507,35 @@ export function Header() {
                 }
               }}
               placeholder="Search phone model (iPhone 17, S24 Ultra)..."
-              className="w-full text-xs pl-9 pr-4 py-2 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400"
+              className="w-full text-xs pl-9 pr-4 py-2 rounded-[4px] border border-zinc-700 bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-zinc-100 placeholder:text-zinc-400"
             />
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
-        {/* Desktop Mega Menu Bar */}
+        {/* Desktop Mega Menu Bar (3 Main Navigation Items) */}
         <Suspense fallback={<div className="hidden md:block h-10 bg-black" />}>
           <DesktopMegaMenuBar />
         </Suspense>
       </header>
 
-      {/* Redesigned Left Sidebar / Navigation Drawer */}
+      {/* Mobile & Drawer Navigation: Strictly 3 Main Navigation Items */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 flex">
+        <div role="dialog" aria-modal="true" aria-label="Navigation menu" className="fixed inset-0 z-50 flex">
           <div
+            aria-hidden="true"
             onClick={() => setMenuOpen(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade-in"
           />
-          <aside className="relative w-80 max-w-[85vw] bg-white dark:bg-[#0a0a0a] h-full shadow-2xl z-10 flex flex-col border-r border-zinc-200 dark:border-zinc-800">
-            <div className="px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-black text-white">
-              <div>
-                <span className="font-black text-sm tracking-tight block">
-                  SASTA<span className="text-yellow-400">COVER</span>
-                </span>
-                <span className="text-[10px] text-zinc-400 font-semibold">
-                  Browse Categories &amp; Brands
-                </span>
-              </div>
+          <aside className="relative w-80 max-w-[85vw] bg-white dark:bg-[#0a0a0a] h-full shadow-2xl z-10 flex flex-col border-r border-zinc-200 dark:border-zinc-800 animate-slide-left">
+            <div className="px-4 py-3.5 border-b border-zinc-800 flex items-center justify-between bg-black text-white">
+              <Image
+                src="/images/logo.svg"
+                alt="VMobile City"
+                width={150}
+                height={30}
+                className="h-6 w-auto object-contain"
+              />
               <button
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close menu"
@@ -514,135 +545,166 @@ export function Header() {
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-3 space-y-4">
-              {/* Protection & Covers */}
-              <div>
-                <p className="px-2 pb-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                  Covers &amp; Protection
-                </p>
-                <div className="space-y-1">
-                  <Link
-                    href="/shop?category=cases-covers"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-[4px] bg-yellow-400/15 hover:bg-yellow-400/30 text-zinc-900 dark:text-white font-bold text-xs transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Shield className="w-4 h-4 text-yellow-500" />
-                      Cases &amp; Anti-Yellowing Covers
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <Link
-                    href="/shop?category=magsafe"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 font-semibold text-xs transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Disc className="w-4 h-4 text-yellow-500" />
-                      MagSafe &amp; Wireless
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <Link
-                    href="/shop?category=tempered-glass"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 font-semibold text-xs transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Maximize2 className="w-4 h-4 text-yellow-500" />
-                      Screenguards &amp; Privacy Glass
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Audio, Watch & Power */}
-              <div>
-                <p className="px-2 pb-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                  Tech &amp; Accessories
-                </p>
-                <div className="space-y-1">
-                  <Link
-                    href="/shop?category=wireless-audio"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 font-semibold text-xs transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Headphones className="w-4 h-4 text-yellow-500" />
-                      Wireless Audio (40% OFF)
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <Link
-                    href="/shop?category=watch-accessories"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 font-semibold text-xs transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Watch className="w-4 h-4 text-yellow-500" />
-                      Watch Accessories (50% OFF)
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <Link
-                    href="/shop?category=fast-chargers"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 font-semibold text-xs transition-colors"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Zap className="w-4 h-4 text-yellow-500" />
-                      GaN Chargers &amp; Cables
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* All Categories */}
-              <div>
-                <p className="px-2 pb-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                  All Categories ({CATEGORIES.length})
-                </p>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {CATEGORIES.map((cat) => (
-                    <Link
-                      key={cat.id}
-                      href={cat.slug === "custom-covers" ? "/design-your-case" : `/shop?category=${cat.slug}`}
-                      onClick={() => setMenuOpen(false)}
-                      className="px-2.5 py-2 rounded-[4px] bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 hover:border-yellow-400 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 truncate"
-                    >
-                      {cat.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              {/* Quick Links */}
-              <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
-                <Link
-                  href="/shop"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs font-bold text-zinc-700 dark:text-zinc-200"
+            <nav className="flex-1 overflow-y-auto p-3 space-y-2">
+              {/* Main Item 1: View All Products (Closed by Default, Same Categories as Desktop) */}
+              <div className="border border-zinc-200 dark:border-zinc-800 rounded-[4px] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileProductsExpanded(!mobileProductsExpanded)}
+                  aria-expanded={mobileProductsExpanded}
+                  className="w-full flex items-center justify-between px-3 py-2.5 bg-zinc-100 dark:bg-zinc-900 hover:border-yellow-400 text-zinc-900 dark:text-white font-black text-xs"
                 >
-                  <ShoppingBag className="w-4 h-4 text-yellow-500" />
-                  Shop All Products
-                </Link>
-                <Link
-                  href="/orders"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs font-bold text-zinc-700 dark:text-zinc-200"
+                  <span className="flex items-center gap-2">
+                    <Grid className="w-4 h-4 text-yellow-500" />
+                    View All Products
+                  </span>
+                  <span
+                    className={`transition-transform duration-200 ${
+                      mobileProductsExpanded ? "rotate-180" : "rotate-0"
+                    }`}
+                  >
+                    {mobileProductsExpanded ? (
+                      <Minus className="w-4 h-4 text-yellow-500" />
+                    ) : (
+                      <Plus className="w-4 h-4 text-yellow-500" />
+                    )}
+                  </span>
+                </button>
+
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    mobileProductsExpanded
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
                 >
-                  <Package className="w-4 h-4 text-yellow-500" />
-                  Track Your Orders
-                </Link>
+                  <div className="overflow-hidden">
+                    <div className="p-2.5 space-y-3 bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800">
+                      {VIEW_ALL_MEGA_CATEGORIES.map((cat) => (
+                        <div key={cat.id}>
+                          <p className="text-[10px] font-black uppercase tracking-wider text-yellow-600 dark:text-yellow-400 pb-1 border-b border-zinc-200 dark:border-zinc-800 mb-1">
+                            {cat.heading}
+                          </p>
+                          <ul className="space-y-0.5">
+                            {cat.links.map((l) => (
+                              <li key={l.label}>
+                                <Link
+                                  href={l.href}
+                                  onClick={() => setMenuOpen(false)}
+                                  className="flex items-center justify-between py-1.5 px-2 rounded-[4px] text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-yellow-400/15 hover:text-black dark:hover:text-yellow-400 transition-colors"
+                                >
+                                  <span>{l.label}</span>
+                                  <ChevronRight className="w-3 h-3 text-zinc-400" />
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                      <div>
+                        <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">
+                          Trending &amp; New Categories
+                        </p>
+                        <div className="flex flex-wrap gap-1">
+                          {QUICK_CATEGORY_PILLS.map((pill) => (
+                            <Link
+                              key={pill.label}
+                              href={pill.href}
+                              onClick={() => setMenuOpen(false)}
+                              className="px-2 py-1 rounded-[4px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-[10px] font-bold text-zinc-700 dark:text-zinc-300"
+                            >
+                              {pill.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <Link
+                          href="/bundles"
+                          onClick={() => setMenuOpen(false)}
+                          className="py-2 rounded-[4px] bg-yellow-400 text-black text-[11px] font-black text-center"
+                        >
+                          Bundle Deals
+                        </Link>
+                        <Link
+                          href="/shop"
+                          onClick={() => setMenuOpen(false)}
+                          className="py-2 rounded-[4px] bg-black dark:bg-zinc-900 border border-zinc-700 text-yellow-400 text-[11px] font-black text-center"
+                        >
+                          All Products →
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Main Item 2: Shop for Your Phone */}
+              <Link
+                href="/#device-selector"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-3 rounded-[4px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-zinc-900 dark:text-white font-black text-xs transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Smartphone className="w-4 h-4 text-yellow-500" />
+                  Shop for Your Phone
+                </span>
+                <ChevronRight className="w-4 h-4 text-zinc-400" />
+              </Link>
+
+              {/* Main Item 3: Custom Designs */}
+              <Link
+                href="/design-your-case"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-3 rounded-[4px] bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-zinc-900 dark:text-white font-black text-xs transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-yellow-500" />
+                  Custom Designs
+                </span>
+                <ChevronRight className="w-4 h-4 text-zinc-400" />
+              </Link>
+
+              {/* Dynamic Bundle Offer CTA (Matches Desktop Top Bar) */}
+              <Link
+                href="/bundles"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2.5 rounded-[4px] bg-yellow-400 text-black font-black text-[11px]"
+              >
+                <span>
+                  Buy 2 Get {discounts.buy2DiscountPercent}% OFF · Buy 3+ Get{" "}
+                  {discounts.buy3DiscountPercent}% OFF
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+              </Link>
+
+              {/* 3-Column Utility Row: My Account | WhatsApp | Track Order */}
+              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-3 gap-1.5">
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-900 text-xs font-bold text-zinc-700 dark:text-zinc-200"
+                  className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 text-center"
                 >
-                  <User className="w-4 h-4 text-yellow-500" />
-                  Login / Account
+                  <User className="w-3.5 h-3.5 text-yellow-500" />
+                  <span>My Account</span>
+                </Link>
+                <a
+                  href="https://wa.me/918586037909?text=Hi%20VMobile%20City%2C%20I%20have%20an%20enquiry"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-[4px] border border-emerald-500/40 bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold text-center"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+                <Link
+                  href="/orders"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:border-yellow-400 text-[10px] font-bold text-zinc-700 dark:text-zinc-200 text-center"
+                >
+                  <Package className="w-3.5 h-3.5 text-yellow-500" />
+                  <span>Track Order</span>
                 </Link>
               </div>
             </nav>

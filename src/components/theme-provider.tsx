@@ -16,6 +16,9 @@ const ThemeContext = React.createContext<ThemeContextValue>({
   setTheme: () => {},
 });
 
+const THEME_KEY = "vmobilecity_theme";
+const THEME_EVENT = "vmobilecity-theme-updated";
+
 export function useTheme() {
   return React.useContext(ThemeContext);
 }
@@ -30,32 +33,47 @@ export function ThemeProvider({
   enableSystem?: boolean;
   disableTransitionOnChange?: boolean;
 }) {
-  const [theme, setThemeState] = React.useState<Theme>(defaultTheme);
-  const [resolvedTheme, setResolvedTheme] = React.useState<"light" | "dark">("light");
-
-  const applyTheme = React.useCallback((t: Theme) => {
-    const root = document.documentElement;
-    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const isDark = t === "dark" || (t === "system" && systemDark);
-    root.classList.toggle("dark", isDark);
-    setResolvedTheme(isDark ? "dark" : "light");
+  const subscribeTheme = React.useCallback((cb: () => void) => {
+    window.addEventListener(THEME_EVENT, cb);
+    window.addEventListener("storage", cb);
+    return () => {
+      window.removeEventListener(THEME_EVENT, cb);
+      window.removeEventListener("storage", cb);
+    };
   }, []);
 
-  React.useEffect(() => {
-    const saved = localStorage.getItem("sastacover_theme") as Theme | null;
-    const initial: Theme = saved === "light" || saved === "dark" ? saved : defaultTheme;
-    setThemeState(initial);
-    applyTheme(initial);
-  }, [defaultTheme, applyTheme]);
-
-  const setTheme = React.useCallback(
-    (next: Theme) => {
-      setThemeState(next);
-      localStorage.setItem("sastacover_theme", next);
-      applyTheme(next);
+  const theme = React.useSyncExternalStore<Theme>(
+    subscribeTheme,
+    () => {
+      const saved = localStorage.getItem(THEME_KEY);
+      return saved === "light" || saved === "dark" ? saved : defaultTheme;
     },
-    [applyTheme]
+    () => defaultTheme
   );
+
+  const subscribeMedia = React.useCallback((cb: () => void) => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", cb);
+    return () => mq.removeEventListener("change", cb);
+  }, []);
+
+  const systemDark = React.useSyncExternalStore(
+    subscribeMedia,
+    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+    () => defaultTheme === "dark"
+  );
+
+  const resolvedTheme: "light" | "dark" =
+    theme === "dark" || (theme === "system" && systemDark) ? "dark" : "light";
+
+  React.useEffect(() => {
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+  }, [resolvedTheme]);
+
+  const setTheme = React.useCallback((next: Theme) => {
+    localStorage.setItem(THEME_KEY, next);
+    window.dispatchEvent(new Event(THEME_EVENT));
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
